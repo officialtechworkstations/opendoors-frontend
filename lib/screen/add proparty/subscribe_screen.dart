@@ -81,6 +81,9 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
   void initState() {
     super.initState();
     subscribeController.currentIndex = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      subscribeController.selectDefaultPlan();
+    });
     getdarkmodepreviousstate();
     walletController.getWalletReportData();
     print("PLAN DATA ${subscribeController.subscribeInfo?.packageData!}");
@@ -107,12 +110,20 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
         ),
         elevation: 0,
         backgroundColor: notifire.getbgcolor,
-        title: Text(
-          "Subscribe Plan".tr,
-          style: TextStyle(
-              fontFamily: FontFamily.gilroyBold,
-              fontSize: 16,
-              color: notifire.getwhiteblackcolor),
+        centerTitle: true,
+        title: Column(
+          children: [
+            Text("Subscribe Plan".tr,
+                style: TextStyle(
+                    fontFamily: FontFamily.gilroyBold,
+                    fontSize: 22,
+                    color: notifire.getwhiteblackcolor)),
+            Text('Choose a plan that fits your needs',
+                style: TextStyle(
+                    fontFamily: FontFamily.gilroyMedium,
+                    fontSize: 13,
+                    color: Colors.grey.shade500)),
+          ],
         ),
       ),
       body: subscribeController.isPlanLoading
@@ -133,6 +144,9 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                           height: 10,
                         ),
                         GetBuilder<SubscribeController>(builder: (context) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            subscribeController.selectDefaultPlan();
+                          });
                           return Expanded(
                             child: subscribeController.isLoading
                                 ? ListView.builder(
@@ -159,9 +173,13 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                   "";
                                         },
                                         child: Container(
-                                          height: 90,
+                                          constraints: const BoxConstraints(
+                                              minHeight: 118),
                                           width: Get.size.width,
-                                          margin: EdgeInsets.all(10),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 18, vertical: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 14),
                                           child: Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
@@ -179,7 +197,7 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                             "assets/images/Shape (1).png",
                                                             height: 17,
                                                             width: 17,
-                                                            color: Darkblue,
+                                                            color: Colors.white,
                                                           )
                                                         : Image.asset(
                                                             "assets/images/Shape.png",
@@ -201,8 +219,12 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                           Text(
                                                             "${subscribeController.subscribeInfo?.packageData![index].title ?? ""} ${"Plan".tr}",
                                                             style: TextStyle(
-                                                              color: notifire
-                                                                  .getwhiteblackcolor,
+                                                              color: subscribeController
+                                                                          .currentIndex ==
+                                                                      index
+                                                                  ? Colors.white
+                                                                  : notifire
+                                                                      .getwhiteblackcolor,
                                                               fontFamily:
                                                                   FontFamily
                                                                       .gilroyBold,
@@ -216,8 +238,15 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                           Text(
                                                             "${subscribeController.subscribeInfo?.packageData![index].day ?? ""} ${"days".tr}",
                                                             style: TextStyle(
-                                                              color: Colors.grey
-                                                                  .shade400,
+                                                              color: subscribeController
+                                                                          .currentIndex ==
+                                                                      index
+                                                                  ? Colors.white
+                                                                      .withValues(
+                                                                          alpha:
+                                                                              .82)
+                                                                  : Colors.grey
+                                                                      .shade400,
                                                               fontFamily:
                                                                   FontFamily
                                                                       .gilroyBold,
@@ -260,8 +289,13 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                                     FontFamily
                                                                         .gilroyMedium,
                                                                 fontSize: 13,
-                                                                color: notifire
-                                                                    .getwhiteblackcolor,
+                                                                color: subscribeController
+                                                                            .currentIndex ==
+                                                                        index
+                                                                    ? Colors
+                                                                        .white
+                                                                    : const Color(
+                                                                        0xFFFF5A12),
                                                               ),
                                                             ),
                                                           ),
@@ -279,34 +313,21 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                     width: 10,
                                                   ),
                                                   Text(
-                                                    AppFormater.formatAmount(
-                                                        double.tryParse(subscribeController
-                                                                    .subscribeInfo
-                                                                    ?.packageData![
-                                                                        index]
-                                                                    .price ??
-                                                                "0") ??
-                                                            0),
+                                                    '₦${AppFormater.formatAmount(double.tryParse(subscribeController.subscribeInfo?.packageData![index].price ?? "0") ?? 0)}',
                                                     style: TextStyle(
                                                       fontSize: 30,
                                                       fontFamily:
                                                           FontFamily.gilroyBold,
-                                                      color: notifire
-                                                          .getwhiteblackcolor,
+                                                      color: subscribeController
+                                                                  .currentIndex ==
+                                                              index
+                                                          ? Colors.white
+                                                          : notifire
+                                                              .getwhiteblackcolor,
                                                     ),
                                                   ),
                                                   SizedBox(
                                                     width: 3,
-                                                  ),
-                                                  Text(
-                                                    "${currency}",
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      fontFamily:
-                                                          FontFamily.gilroyBold,
-                                                      color: notifire
-                                                          .getwhiteblackcolor,
-                                                    ),
                                                   ),
                                                   SizedBox(
                                                     width: 10,
@@ -316,15 +337,30 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                             ],
                                           ),
                                           decoration: BoxDecoration(
+                                            color: subscribeController
+                                                        .currentIndex ==
+                                                    index
+                                                ? const Color(0xFFFF5A12)
+                                                : notifire.getblackwhitecolor,
                                             border: subscribeController
                                                         .currentIndex ==
                                                     index
-                                                ? Border.all(color: Darkblue)
+                                                ? Border.all(
+                                                    color:
+                                                        const Color(0xFFFF8A32))
                                                 : Border.all(
                                                     color: notifire
                                                         .getborderColor),
                                             borderRadius:
-                                                BorderRadius.circular(15),
+                                                BorderRadius.circular(24),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black
+                                                    .withValues(alpha: .07),
+                                                blurRadius: 16,
+                                                offset: const Offset(0, 7),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       );
@@ -366,7 +402,7 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                 Padding(
                                   padding: const EdgeInsets.only(left: 20),
                                   child: Text(
-                                    "${currency} ${AppFormater.formatAmount(double.tryParse(subscribeController.price) ?? 0)}",
+                                    "₦${AppFormater.formatAmount(double.tryParse(subscribeController.price) ?? 0)}",
                                     style: TextStyle(
                                       fontFamily: FontFamily.gilroyBold,
                                       fontSize: 20,
@@ -408,17 +444,25 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                 height: 70,
                                 margin: EdgeInsets.all(10),
                                 alignment: Alignment.center,
-                                child: Text(
-                                  "Continue".tr,
-                                  style: TextStyle(
-                                    fontFamily: FontFamily.gilroyBold,
-                                    color: WhiteColor,
-                                    fontSize: 16,
-                                  ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Continue".tr,
+                                      style: TextStyle(
+                                        fontFamily: FontFamily.gilroyBold,
+                                        color: WhiteColor,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.arrow_forward_rounded,
+                                        color: Colors.white),
+                                  ],
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Darkblue,
-                                  borderRadius: BorderRadius.circular(15),
+                                  color: const Color(0xFFFF5A12),
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
                               ),
                             ),

@@ -15,6 +15,7 @@ import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/homepage_controller.dart';
+import 'package:opendoors/controller/dashboard_controller.dart';
 import 'package:opendoors/controller/property_filter_controller.dart';
 import 'package:opendoors/controller/search_controller.dart';
 import 'package:opendoors/controller/signup_controller.dart';
@@ -28,10 +29,10 @@ import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
 import 'package:http/http.dart' as http;
 import 'package:opendoors/utils/formaters.dart';
+import 'package:opendoors/utils/lagos_locations.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../firebase_accesstoken.dart';
 import 'package:opendoors/utils/fast_spinner.dart';
 
 var lat;
@@ -48,6 +49,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   HomePageController homePageController = Get.find();
+  DashBoardController dashBoardController = Get.find();
   SignUpController signUpController = Get.find();
   final SearchFilterController filterController =
       Get.put(SearchFilterController());
@@ -90,12 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 : const SizedBox();
           })
         : null;
-
-    FirebaseAccesstoken accesstoken = FirebaseAccesstoken();
-    accesstoken.getAccessToken().catchError((error) {
-      debugPrint('Unable to obtain Firebase access token: $error');
-      return '';
-    });
   }
 
   networkimageconvert() {
@@ -990,6 +986,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _showHomeSearchForm() async {
     final searchController = Get.find<SearchPropertyController>();
+    final locationFocusNode = FocusNode();
+    // Every visit starts a fresh search instead of carrying the previous
+    // bedroom and amenity selections back into the sheet.
+    searchController.search.clear();
+    filterController.clearAllFilters();
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1060,36 +1061,103 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      TextField(
-                        controller: searchController.search,
-                        textInputAction: TextInputAction.done,
-                        style: TextStyle(
-                          color: notifire.getwhiteblackcolor,
-                          fontFamily: FontFamily.gilroyMedium,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: "Area, city or property name",
-                          hintStyle: TextStyle(color: notifire.getgreycolor),
-                          prefixIcon: Icon(
-                            Icons.location_on_outlined,
-                            color: Darkblue,
-                          ),
-                          filled: true,
-                          fillColor: notifire.getblackwhitecolor,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 15,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide:
-                                BorderSide(color: notifire.getborderColor),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Darkblue, width: 1.5),
-                          ),
-                        ),
+                      RawAutocomplete<String>(
+                        textEditingController: searchController.search,
+                        focusNode: locationFocusNode,
+                        optionsBuilder: (value) {
+                          final query = value.text.trim().toLowerCase();
+                          if (query.isEmpty) return lagosLocationOptions;
+                          return lagosLocationOptions.where(
+                            (location) =>
+                                location.toLowerCase().contains(query),
+                          );
+                        },
+                        onSelected: (location) {
+                          searchController.search.text = location;
+                        },
+                        fieldViewBuilder: (_, controller, focusNode, onSubmit) {
+                          return TextField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => onSubmit(),
+                            style: TextStyle(
+                              color: notifire.getwhiteblackcolor,
+                              fontFamily: FontFamily.gilroyMedium,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: "Search area or neighbourhood",
+                              hintStyle:
+                                  TextStyle(color: notifire.getgreycolor),
+                              prefixIcon: Icon(
+                                Icons.location_on_outlined,
+                                color: Darkblue,
+                              ),
+                              suffixIcon: Icon(
+                                Icons.arrow_drop_down,
+                                color: notifire.getgreycolor,
+                              ),
+                              filled: true,
+                              fillColor: notifire.getblackwhitecolor,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 15,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide:
+                                    BorderSide(color: notifire.getborderColor),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide:
+                                    BorderSide(color: Darkblue, width: 1.5),
+                              ),
+                            ),
+                          );
+                        },
+                        optionsViewBuilder: (_, onSelected, options) {
+                          final matches = options.toList();
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              color: notifire.getblackwhitecolor,
+                              elevation: 8,
+                              borderRadius: BorderRadius.circular(12),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxHeight: 240,
+                                  maxWidth: 520,
+                                ),
+                                child: ListView.separated(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 6),
+                                  shrinkWrap: true,
+                                  itemCount: matches.length,
+                                  separatorBuilder: (_, __) => Divider(
+                                    height: 1,
+                                    color: notifire.getborderColor,
+                                  ),
+                                  itemBuilder: (_, index) => ListTile(
+                                    dense: true,
+                                    leading: Icon(
+                                      Icons.location_on_outlined,
+                                      color: Darkblue,
+                                    ),
+                                    title: Text(
+                                      matches[index],
+                                      style: TextStyle(
+                                        color: notifire.getwhiteblackcolor,
+                                        fontFamily: FontFamily.gilroyMedium,
+                                      ),
+                                    ),
+                                    onTap: () => onSelected(matches[index]),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 22),
                       Text(
@@ -1125,6 +1193,55 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ],
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Text(
+                        "House Type",
+                        style: TextStyle(
+                          color: notifire.getwhiteblackcolor,
+                          fontFamily: FontFamily.gilroyBold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      GetBuilder<DashBoardController>(
+                        builder: (propertyTypes) => Obx(
+                          () => Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _homeFilterChoice(
+                                label: 'Any',
+                                selected: filterController
+                                        .selectedPropertyTypeId.value ==
+                                    null,
+                                onTap: () => filterController
+                                  ..selectedPropertyTypeId.value = null
+                                  ..selectedPropertyTypeName.value = null,
+                              ),
+                              ...(propertyTypes.proTypeInfo?.typelist ??
+                                      const [])
+                                  .where((type) =>
+                                      type.id?.isNotEmpty == true &&
+                                      type.title?.isNotEmpty == true)
+                                  .map(
+                                    (type) => _homeFilterChoice(
+                                      label: type.title!,
+                                      selected: filterController
+                                              .selectedPropertyTypeId.value ==
+                                          type.id,
+                                      onTap: () {
+                                        filterController.selectedPropertyTypeId
+                                            .value = type.id;
+                                        filterController
+                                            .selectedPropertyTypeName
+                                            .value = type.title;
+                                      },
+                                    ),
+                                  ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 22),
@@ -1199,8 +1316,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       countryId: getData.read("countryId"),
                       rooms: filterController.selectedRooms.value,
                       facility: filterController.selectedAmenitiesIds,
+                      facilityNames:
+                          filterController.selectedAmenities.toList(),
                       minPrice: filterController.effectiveMinPrice,
                       maxPrice: filterController.effectiveMaxPrice,
+                      propertyTypeId:
+                          filterController.selectedPropertyTypeId.value,
+                      propertyTypeName:
+                          filterController.selectedPropertyTypeName.value,
                     );
                     Get.toNamed(Routes.homeSearchScreen);
                   },
@@ -1211,6 +1334,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+    locationFocusNode.dispose();
   }
 
   Widget _homeFilterChoice({
@@ -1688,7 +1812,7 @@ class _HomeScreenState extends State<HomeScreen> {
 late AndroidNotificationChannel channel;
 late FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin;
 
-void listenFCM() async {
+void listenFCM() {
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
@@ -1729,11 +1853,6 @@ Future<void> initializeNotifications() async {
 
   final InitializationSettings initializationSettings = InitializationSettings(
       android: initializationSettingsAndroid, iOS: initializationSettingsIos);
-
-  await flutterLocalNotificationsPlugin.initialize(
-    initializationSettings,
-    onDidReceiveNotificationResponse: onDidReceiveNotificationResponse,
-  );
 
   await flutterLocalNotificationsPlugin.initialize(
     initializationSettings,
@@ -1795,7 +1914,7 @@ void navigateToChat(RemoteMessage message) {
   }
 }
 
-void loadFCM() async {
+Future<void> loadFCM() async {
   if (!kIsWeb) {
     channel = const AndroidNotificationChannel(
       'high_importance_channel',

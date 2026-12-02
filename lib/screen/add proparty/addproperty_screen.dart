@@ -26,6 +26,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 import 'package:opendoors/utils/fast_spinner.dart';
+import 'package:opendoors/utils/lagos_locations.dart';
 
 class AddPropertyScreen extends StatefulWidget {
   const AddPropertyScreen({super.key});
@@ -67,7 +68,7 @@ class _LocationFeedbackException implements Exception {
   final String message;
 }
 
-List<String> list = ["Rent"];
+List<String> list = ["Shortlet"];
 
 List<String> propartyStatus = ["Publish", "UnPublish"];
 
@@ -82,6 +83,8 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
   bool _fetchingLocation = false;
   bool _locationFetched = false;
   String? _locationFeedback;
+  final FocusNode _addressFocusNode = FocusNode();
+  final FocusNode _cityFocusNode = FocusNode();
 
   String manegeRoute = Get.arguments["add"];
 
@@ -257,7 +260,13 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
       addPropertiesController.pType = "";
       addPropertiesController.countryId = "1";
       selectProperty = null;
-      selectCountry = null;
+      selectCountry = selectCountryController.countryList
+          .cast<String?>()
+          .firstWhere(
+            (country) =>
+                country == 'Nigeria' || country == '+234' || country == '234',
+            orElse: () => null,
+          );
       setState(() {});
     }
     getdarkmodepreviousstate();
@@ -267,6 +276,8 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
   void dispose() {
     addPropertiesController.pAddress.removeListener(_onAddressChanged);
     addPropertiesController.pCityAndCountry.removeListener(_onAddressChanged);
+    _addressFocusNode.dispose();
+    _cityFocusNode.dispose();
     _reelPreviewController?.dispose();
     super.dispose();
   }
@@ -363,7 +374,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                                 setState(() {
                                   if (value == "Buy") {
                                     addPropertiesController.pbuySell = "2";
-                                  } else if (value == "Rent") {
+                                  } else if (value == "Shortlet") {
                                     addPropertiesController.pbuySell = "1";
                                   }
                                   selectValue = value ?? "";
@@ -428,7 +439,9 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                                   return DropdownMenuItem<String>(
                                     value: value,
                                     child: Text(
-                                      value,
+                                      value == '+234' || value == '234'
+                                          ? 'Nigeria'
+                                          : value,
                                       style: TextStyle(
                                         fontFamily: FontFamily.gilroyMedium,
                                         color: notifire.getwhiteblackcolor,
@@ -481,33 +494,11 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                               return null;
                             },
                           ),
-                          textfield(
-                            type: "Mobile Number".tr,
-                            controller: addPropertiesController.pNumber,
-                            labelText: "Mobile Number".tr,
-                            textInputType: TextInputType.number,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly,
-                              LengthLimitingTextInputFormatter(11)
-                            ],
-                            validator: (value) {
-                              if (value == null ||
-                                  !RegExp(r'^\d{11}$').hasMatch(value)) {
-                                return 'Enter an 11-digit mobile number';
-                              }
-                              return null;
-                            },
-                          ),
-                          textfield(
-                            type: "Address".tr,
+                          _locationSearchField(
+                            title: "Address".tr,
                             controller: addPropertiesController.pAddress,
-                            labelText: "Address".tr,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please Enter Your Address'.tr;
-                              }
-                              return null;
-                            },
+                            focusNode: _addressFocusNode,
+                            hint: 'Search street, estate or area',
                           ),
                           textfield(
                             type: "Property Price".tr,
@@ -688,16 +679,11 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                                   Border.all(color: notifire.getborderColor),
                             ),
                           ),
-                          textfield(
-                            type: "City, Country".tr,
+                          _locationSearchField(
+                            title: "City, Country".tr,
                             controller: addPropertiesController.pCityAndCountry,
-                            labelText: "City, Country".tr,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please Enter City, Country'.tr;
-                              }
-                              return null;
-                            },
+                            focusNode: _cityFocusNode,
+                            hint: 'Search city or area',
                           ),
                           SizedBox(
                             height: 10,
@@ -1181,7 +1167,7 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                             padding: const EdgeInsets.only(left: 15),
                             child: Text(
                               manegeRoute == "Add"
-                                  ? "Property Reel"
+                                  ? "Property Reel (optional)"
                                   : "Replace Property Reel (optional)",
                               style: TextStyle(
                                 fontFamily: FontFamily.gilroyBold,
@@ -1736,6 +1722,127 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                       style: const TextStyle(color: Colors.red, fontSize: 12)),
                 ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _locationSearchField({
+    required String title,
+    required TextEditingController controller,
+    required FocusNode focusNode,
+    required String hint,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.only(left: 15),
+          child: Text(title,
+              style: TextStyle(
+                fontFamily: FontFamily.gilroyBold,
+                fontSize: 16,
+                color: notifire.getwhiteblackcolor,
+              )),
+        ),
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          child: RawAutocomplete<String>(
+            textEditingController: controller,
+            focusNode: focusNode,
+            optionsBuilder: (value) {
+              final query = value.text.trim().toLowerCase();
+              if (query.isEmpty) return lagosLocationOptions;
+              return lagosLocationOptions.where(
+                (location) => location.toLowerCase().contains(query),
+              );
+            },
+            onSelected: (location) {
+              controller.text = location;
+              controller.selection = TextSelection.collapsed(
+                offset: controller.text.length,
+              );
+            },
+            fieldViewBuilder: (_, fieldController, fieldFocusNode, __) =>
+                TextFormField(
+              controller: fieldController,
+              focusNode: fieldFocusNode,
+              textInputAction: TextInputAction.search,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Please enter $title'
+                  : null,
+              style: TextStyle(
+                color: notifire.getwhiteblackcolor,
+                fontFamily: FontFamily.gilroyMedium,
+                fontSize: 18,
+              ),
+              decoration: InputDecoration(
+                hintText: hint,
+                prefixIcon: Icon(Icons.location_on_outlined, color: Darkblue),
+                suffixIcon: IconButton(
+                  tooltip: 'Search location on map',
+                  onPressed: _openMapPicker,
+                  icon: const Icon(Icons.map_outlined),
+                ),
+                filled: true,
+                fillColor: notifire.getblackwhitecolor,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide(color: notifire.getborderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide(color: blueColor),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+              ),
+            ),
+            optionsViewBuilder: (_, onSelected, options) {
+              final matches = options.toList();
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  color: notifire.getblackwhitecolor,
+                  elevation: 8,
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: 240,
+                      maxWidth: MediaQuery.sizeOf(context).width - 24,
+                    ),
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      shrinkWrap: true,
+                      itemCount: matches.length,
+                      separatorBuilder: (_, __) => Divider(
+                        height: 1,
+                        color: notifire.getborderColor,
+                      ),
+                      itemBuilder: (_, index) => ListTile(
+                        dense: true,
+                        leading: Icon(
+                          Icons.location_on_outlined,
+                          color: Darkblue,
+                        ),
+                        title: Text(
+                          matches[index],
+                          style: TextStyle(
+                            color: notifire.getwhiteblackcolor,
+                            fontFamily: FontFamily.gilroyMedium,
+                          ),
+                        ),
+                        onTap: () => onSelected(matches[index]),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],

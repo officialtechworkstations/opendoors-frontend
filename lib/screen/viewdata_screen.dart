@@ -26,7 +26,6 @@ import 'package:opendoors/utils/Dark_lightmode.dart';
 import 'package:opendoors/utils/formaters.dart';
 import 'package:opendoors/utils/property_share.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:readmore/readmore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -195,6 +194,31 @@ class _ViewDataScreenState extends State<ViewDataScreen> {
     }
   }
 
+  Future<void> _launchPhoneCall(String rawNumber) async {
+    final number = rawNumber.trim().replaceAll(RegExp(r'[^0-9+]'), '');
+    if (number.isEmpty) {
+      _showErrorSnackbar('Phone number is not available');
+      return;
+    }
+
+    final uri = Uri(scheme: 'tel', path: number);
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        _showErrorSnackbar(
+          'Phone calls are not supported on this device. Try a physical phone.',
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        _showErrorSnackbar('Unable to open the Phone app on this device.');
+      }
+    }
+  }
+
   Future<Uint8List> getImages(String path, int width) async {
     ByteData data = await rootBundle.load(path);
     ui.Codec codec = await ui.instantiateImageCodec(data.buffer.asUint8List(),
@@ -226,36 +250,41 @@ class _ViewDataScreenState extends State<ViewDataScreen> {
       id: selectedId,
     )
         .then(
-      (value) {
-        loadData();
-        isMeassageAvalable(
-            "${homePageController.propetydetailsInfo!.propetydetails!.userId}");
+      (value) async {
+        if (!mounted) return;
+        await loadData();
+        if (!mounted) return;
+        final ownerId = homePageController
+            .propetydetailsInfo?.propetydetails?.userId
+            ?.toString();
+        if (ownerId != null && ownerId.isNotEmpty) {
+          isMeassageAvalable(ownerId);
+        }
       },
     );
   }
 
   @override
   void dispose() {
-    super.dispose();
     homePageController.isProperty = false;
+    super.dispose();
   }
 
-  setBookedStatus() {
+  void setBookedStatus() {
     if (Get.arguments is Map) {
       final bookedValue = Get.arguments['booked'];
       isBooked = bookedValue == true;
     }
-    setState(() {});
   }
 
-  loadData() async {
+  Future<void> loadData() async {
     final position = _propertyPosition;
     if (position == null) {
-      if (mounted) setState(() {});
       return;
     }
     final Uint8List markIcons =
         await getImages("assets/images/MapPin.png", 100);
+    if (!mounted) return;
 
     _markers.clear();
     _markers.add(
@@ -981,26 +1010,9 @@ class _ViewDataScreenState extends State<ViewDataScreen> {
                                                     "Phone number is not available");
                                                 return;
                                               }
-                                              await Permission.phone.request();
-                                              print("F FS D FDSF 00");
                                               if (getData.read("UserLogin") !=
                                                   null) {
-                                                var url = Uri(
-                                                    scheme: 'tel',
-                                                    path: mobile);
-                                                print("Phone: $mobile");
-                                                print("Formatted URI: $url");
-                                                print(
-                                                    "Can launch: ${await canLaunchUrl(url)}");
-                                                if (await canLaunchUrl(url)) {
-                                                  await launchUrl(
-                                                    url,
-                                                    mode: LaunchMode
-                                                        .externalApplication,
-                                                  );
-                                                } else {
-                                                  throw 'Could not launch $url';
-                                                }
+                                                await _launchPhoneCall(mobile);
                                               } else {
                                                 showToastMessage(
                                                     "Please login and send enquery"

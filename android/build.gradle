@@ -78,6 +78,13 @@ allprojects {
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
+    if (project.name == "google_api_headers") {
+        tasks.configureEach { task ->
+            if (task.name.endsWith("Kotlin")) {
+                task.kotlinOptions.jvmTarget = "11"
+            }
+        }
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")

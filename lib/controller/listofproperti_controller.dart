@@ -13,12 +13,17 @@ class ListOfPropertiController extends GetxController implements GetxService {
   bool isLodding = false;
   List<String> propertyList = [];
 
+  bool get hasListings => propListInfo?.proplist?.isNotEmpty == true;
+
   ListOfPropertiController() {
     getPropertiList();
   }
   Future getPropertiList() async {
     try {
       isLodding = false;
+      propListInfo = null;
+      propertyList = [];
+      update();
       Map map = {
         "uid": getData.read("UserLogin") == null
             ? "0"

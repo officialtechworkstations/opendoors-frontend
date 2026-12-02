@@ -18,6 +18,7 @@ import 'package:opendoors/screen/profile_screen.dart';
 import 'package:opendoors/screen/reels_feed_screen.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
+import 'package:opendoors/utils/host_listing_guard.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -100,22 +101,22 @@ class _BottoBarScreenState extends State<BottoBarScreen>
     return true;
   }
 
-  void _openAddProperty() {
-    dashBoardController.getDashBoardData().then((value) {
-      if (isLogin != null) {
-        if (dashBoardController.dashBoardInfo?.isSubscribe == 1) {
-          dashBoardController.getDashBoardData();
-          listOfPropertiController.getPropertiList();
-          selectCountryController.getCountryApi();
-          Get.to(MembershipScreen());
-        } else {
-          selectCountryController.getCountryApi();
-          Get.to(BoardingPage());
-        }
+  Future<void> _openAddProperty() async {
+    await dashBoardController.getDashBoardData();
+    if (isLogin != null) {
+      if (dashBoardController.dashBoardInfo?.isSubscribe == 1) {
+        if (!await HostListingGuard.canAddProperty()) return;
+        dashBoardController.getDashBoardData();
+        listOfPropertiController.getPropertiList();
+        selectCountryController.getCountryApi();
+        Get.to(MembershipScreen());
       } else {
-        Get.to(() => LoginScreen());
+        selectCountryController.getCountryApi();
+        Get.to(BoardingPage());
       }
-    });
+    } else {
+      Get.to(() => LoginScreen());
+    }
   }
 
   double _tabShift(int index, bool hasCreate, double navWidth) {

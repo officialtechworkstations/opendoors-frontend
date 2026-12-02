@@ -1,12 +1,10 @@
 // ignore_for_file: avoid_print
 
-import 'dart:io';
+import 'dart:async';
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
@@ -15,33 +13,21 @@ import 'package:opendoors/firebase/auth_service.dart';
 import 'package:opendoors/firebase/chat_screen.dart';
 import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/screen/home_screen.dart';
-import 'package:opendoors/screen/splesh_screen.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
 import 'package:opendoors/utils/localstring.dart';
 import 'package:opendoors/utils/property_deep_links.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'helpar/get_di.dart' as di;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  await Permission.phone.request();
-  await requestStoragePermission();
-  requestPermission();
-  // await Permission.notification.request();
-  await getLocation();
 
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  listenFCM();
-  loadFCM();
-  initializeNotifications();
-  initOneSignal();
 
   await GetStorage.init();
   await di.init();
@@ -49,6 +35,19 @@ void main() async {
   PropertyDeepLinks.instance.start();
 
   runApp(const MyApp());
+  unawaited(_initializeMessagingAfterLaunch());
+}
+
+Future<void> _initializeMessagingAfterLaunch() async {
+  try {
+    await initializeNotifications();
+    await loadFCM();
+    listenFCM();
+    await requestPermission();
+    await initOneSignal();
+  } catch (error) {
+    debugPrint('Notification initialization failed: $error');
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -80,7 +79,11 @@ class MyApp extends StatelessWidget {
   }
 }
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {}
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+}
 
 Future<void> initOneSignal() async {
   // Set log level for debugging
@@ -107,20 +110,4 @@ Future<void> initOneSignal() async {
 
   // Setup listeners
   // setupNotificationListeners();
-}
-
-Future requestStoragePermission() async {
-  if (Platform.isAndroid) {
-    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-    print(">>>>>>>>>>>>>>>>${androidInfo.version.sdkInt}");
-    int androidVersion = androidInfo.version.sdkInt;
-    if (androidVersion > 32) {
-      await Permission.photos.request();
-    } else if (androidVersion <= 32) {
-      await Permission.storage.request();
-    }
-  } else if (Platform.isIOS) {
-    await Permission.photos.request();
-  }
 }

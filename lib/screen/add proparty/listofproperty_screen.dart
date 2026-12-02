@@ -11,6 +11,7 @@ import 'package:opendoors/screen/home_screen.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
 import 'package:opendoors/utils/formaters.dart';
+import 'package:opendoors/utils/host_listing_guard.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:opendoors/utils/fast_spinner.dart';
@@ -73,7 +74,8 @@ class _ListOfPropertyScreenState extends State<ListOfPropertyScreen> {
           Padding(
             padding: const EdgeInsets.all(5),
             child: InkWell(
-              onTap: () {
+              onTap: () async {
+                if (!await HostListingGuard.canAddProperty()) return;
                 addPropertiesController.buyOrRent = "";
                 Get.toNamed(
                   Routes.addPropertyScreen,

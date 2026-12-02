@@ -26,6 +26,19 @@ class SubscribeController extends GetxController implements GetxService {
     update();
   }
 
+  void selectDefaultPlan() {
+    final plans = subscribeInfo?.packageData;
+    if (currentIndex != null || plans == null || plans.isEmpty) return;
+    final preferredIndex = plans.indexWhere(
+      (plan) => double.tryParse(plan.price ?? '') == 20000,
+    );
+    final index = preferredIndex >= 0 ? preferredIndex : 0;
+    currentIndex = index;
+    price = plans[index].price ?? '';
+    planId = plans[index].id ?? '';
+    update();
+  }
+
   getSubscribeDetailsList() async {
     isLoading = false;
     update();
@@ -60,14 +73,13 @@ class SubscribeController extends GetxController implements GetxService {
 
   bool isPlanLoading = false;
   packagePurchaseApi({String? otid, String? pName, String? walAmt}) async {
-
     try {
       Map map = {
         "uid": getData.read("UserLogin")["id"],
         "plan_id": planId,
         "transaction_id": otid,
         "pname": price != "0" ? pName : "Trial",
-        "wall_amt" : walAmt ?? "0",
+        "wall_amt": walAmt ?? "0",
       };
       debugPrint(map.toString());
       Uri uri = Uri.parse(Config.path + Config.packagePurchase);

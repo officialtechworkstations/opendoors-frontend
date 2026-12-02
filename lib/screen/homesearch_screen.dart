@@ -13,6 +13,7 @@ import 'package:opendoors/screen/home_screen.dart';
 import 'package:opendoors/screen/property_filter_screen.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
+import 'package:opendoors/utils/fast_spinner.dart';
 import 'package:opendoors/utils/formaters.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,8 +71,11 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
         countryId: getData.read("countryId"),
         rooms: filterController.selectedRooms.value,
         facility: filterController.selectedAmenitiesIds,
+        facilityNames: filterController.selectedAmenities.toList(),
         minPrice: filterController.effectiveMinPrice,
         maxPrice: filterController.effectiveMaxPrice,
+        propertyTypeId: filterController.selectedPropertyTypeId.value,
+        propertyTypeName: filterController.selectedPropertyTypeName.value,
       );
 
   @override
@@ -80,6 +84,9 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
     return Scaffold(
       backgroundColor: notifire.getfevAndSearch,
       body: GetBuilder<SearchPropertyController>(builder: (context) {
+        final searchResults =
+            searchController.homesearchData?.searchPropety ?? const [];
+        final isSearchView = searchController.hasExecutedSearch;
         return SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,47 +185,30 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 15, top: 10),
-                child: searchController.searchText != ""
-                    ? Text(
-                        "${searchController.homesearchData!.searchPropety!.length} founds",
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontFamily: FontFamily.gilroyBold,
-                          color: notifire.getwhiteblackcolor,
-                        ),
-                      )
-                    : SizedBox(),
-              ),
-              searchController.searchText != "" ||
-                      (searchController.homesearchData?.searchPropety != null &&
-                          searchController
-                              .homesearchData!.searchPropety!.isNotEmpty)
+              if (isSearchView) _buildSearchSummary(searchResults.length),
+              isSearchView
                   ? searchController.isLoading
-                      ? searchController
-                              .homesearchData!.searchPropety!.isNotEmpty
+                      ? Expanded(
+                          child: Center(
+                            child: FastSpinner(color: Darkblue),
+                          ),
+                        )
+                      : searchResults.isNotEmpty
                           ? Expanded(
                               child: ListView.builder(
-                                itemCount: searchController
-                                    .homesearchData!.searchPropety!.length,
+                                itemCount: searchResults.length,
                                 itemBuilder: (context, index) {
+                                  final property = searchResults[index];
                                   return InkWell(
                                     onTap: () async {
                                       setState(() {
                                         homePageController.rate =
-                                            searchController.homesearchData!
-                                                .searchPropety![index].rate!;
+                                            property.rate ?? "0";
                                       });
                                       homePageController
                                           .chnageObjectIndex(index);
                                       Get.toNamed(Routes.viewDataScreen,
-                                          arguments: {
-                                            "id": searchController
-                                                .homesearchData!
-                                                .searchPropety![index]
-                                                .id
-                                          });
+                                          arguments: {"id": property.id});
                                     },
                                     child: Container(
                                       height: 140,
@@ -252,7 +242,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                       );
                                                     },
                                                     image:
-                                                        "${Config.imageUrl}${searchController.homesearchData!.searchPropety![index].image}",
+                                                        "${Config.imageUrl}${property.image ?? ""}",
                                                     fit: BoxFit.cover,
                                                   ),
                                                 ),
@@ -261,11 +251,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                       BorderRadius.circular(15),
                                                 ),
                                               ),
-                                              searchController
-                                                          .homesearchData!
-                                                          .searchPropety![index]
-                                                          .buyorrent ==
-                                                      "1"
+                                              property.buyorrent == "1"
                                                   ? Positioned(
                                                       top: 15,
                                                       right: 20,
@@ -293,7 +279,8 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                               ),
                                                             ),
                                                             Text(
-                                                              "${searchController.homesearchData!.searchPropety![index].rate}",
+                                                              property.rate ??
+                                                                  "0",
                                                               style: TextStyle(
                                                                 fontFamily:
                                                                     FontFamily
@@ -359,7 +346,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        "${searchController.homesearchData!.searchPropety![index].title}",
+                                                        property.title ?? "",
                                                         maxLines: 2,
                                                         style: TextStyle(
                                                           fontSize: 17,
@@ -379,7 +366,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                   children: [
                                                     Expanded(
                                                       child: Text(
-                                                        "${searchController.homesearchData!.searchPropety![index].city}",
+                                                        property.city ?? "",
                                                         maxLines: 1,
                                                         style: TextStyle(
                                                           color: notifire
@@ -402,7 +389,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                 Row(
                                                   children: [
                                                     Text(
-                                                      "${currency}${AppFormater.formatAmount(double.tryParse(searchController.homesearchData!.searchPropety![index].price ?? "0") ?? 0)}",
+                                                      "${currency}${AppFormater.formatAmount(double.tryParse(property.price ?? "0") ?? 0)}",
                                                       // "${currency}${searchController.homesearchData!.searchPropety![index].price}",
                                                       style: TextStyle(
                                                         fontSize: 17,
@@ -411,12 +398,7 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                                         color: blueColor,
                                                       ),
                                                     ),
-                                                    searchController
-                                                                .homesearchData!
-                                                                .searchPropety![
-                                                                    index]
-                                                                .buyorrent ==
-                                                            "1"
+                                                    property.buyorrent == "1"
                                                         ? Text(
                                                             "/night".tr,
                                                             style: TextStyle(
@@ -474,12 +456,73 @@ class _HomeSearchScreenState extends State<HomeSearchScreen> {
                                 ],
                               ),
                             )
-                      : SizedBox()
                   : showFeaturedList(),
             ],
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildSearchSummary(int resultCount) {
+    final criteria = <String>[
+      if (searchController.activeLocation.isNotEmpty)
+        searchController.activeLocation,
+      if (searchController.activePropertyTypeName?.isNotEmpty == true)
+        searchController.activePropertyTypeName!,
+      if (searchController.activeRooms != null)
+        '${searchController.activeRooms} bedroom${searchController.activeRooms == 1 ? '' : 's'}',
+      ...searchController.activeAmenities,
+      if ((searchController.activeMinPrice ?? 0) > 0)
+        'From $currency${AppFormater.formatAmount(searchController.activeMinPrice!.toDouble())}',
+      if ((searchController.activeMaxPrice ?? 0) > 0)
+        'Up to $currency${AppFormater.formatAmount(searchController.activeMaxPrice!.toDouble())}',
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(15, 10, 15, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$resultCount ${resultCount == 1 ? 'property' : 'properties'} found',
+            style: TextStyle(
+              fontSize: 17,
+              fontFamily: FontFamily.gilroyBold,
+              color: notifire.getwhiteblackcolor,
+            ),
+          ),
+          if (criteria.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: criteria
+                  .map(
+                    (item) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Darkblue.withValues(alpha: .10),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        item,
+                        style: TextStyle(
+                          color: notifire.getwhiteblackcolor,
+                          fontFamily: FontFamily.gilroyMedium,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ],
+      ),
     );
   }
 

@@ -1,5 +1,6 @@
 {
     "cmake.sourceDirectory": "/Users/odurindedaniel/Development/opendoors-frontend/windows",
     "cmake.buildDirectory": "${workspaceFolder}/windows/build",
-    "cmake.configureOnOpen": false
+    "cmake.configureOnOpen": false,
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

@@ -10,6 +10,7 @@ import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/faq_controller.dart';
 import 'package:opendoors/controller/login_controller.dart';
+import 'package:opendoors/controller/listofproperti_controller.dart';
 import 'package:opendoors/controller/mybooking_controller.dart';
 import 'package:opendoors/controller/pagelist_controller.dart';
 import 'package:opendoors/controller/selectcountry_controller.dart';
@@ -43,6 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   WalletController walletController = Get.find();
   FaqController faqController = Get.find();
   MyBookingController myBookingController = Get.find();
+  ListOfPropertiController listOfPropertiController = Get.find();
   SelectCountryController selectCountryController = Get.find();
 
   String userName = "";
@@ -60,6 +62,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     getdarkmodepreviousstate();
     super.initState();
     initCall();
+    listOfPropertiController.getPropertiList();
     getData.read("UserLogin") != null
         ? setState(() {
             userName = getData.read("UserLogin")["name"] ?? "";
@@ -240,6 +243,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   SizedBox(
                     height: 10,
                   ),
+                  GetBuilder<ListOfPropertiController>(builder: (controller) {
+                    if (!controller.isLodding || !controller.hasListings) {
+                      return const SizedBox.shrink();
+                    }
+                    return Column(
+                      children: [
+                        settingWidget(
+                          name: "My Properties".tr,
+                          imagePath: "assets/images/home-roof-user.png",
+                          onTap: () async {
+                            await controller.getPropertiList();
+                            if (controller.hasListings) {
+                              Get.toNamed(Routes.listOfPropertyScreen);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    );
+                  }),
                   settingWidget(
                     name: "My Booking".tr,
                     imagePath: "assets/images/Calendar.png",
@@ -569,7 +592,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   // Extra space so the Logout row clears the bottom nav bar.
                   SizedBox(
-                    height: 24 + MediaQuery.of(Get.context!).padding.bottom + 70,
+                    height:
+                        24 + MediaQuery.of(Get.context!).padding.bottom + 70,
                   ),
                 ],
               ),

@@ -2,8 +2,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:opendoors/controller/bookingdetails_controller.dart';
 import 'package:opendoors/controller/notification_controller.dart';
 import 'package:opendoors/model/fontfamily_model.dart';
+import 'package:opendoors/model/notification_info.dart';
+import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
 import 'package:provider/provider.dart';
@@ -19,6 +22,36 @@ class NotificationScreen extends StatefulWidget {
 
 class _NotificationScreenState extends State<NotificationScreen> {
   NotificationController notificationController = Get.find();
+  BookingDetailsController bookingDetailsController = Get.find();
+  String? _openingNotificationId;
+
+  Future<void> _openNotification(NotificationDatum notification) async {
+    if (_openingNotificationId != null) return;
+    if (!notification.isBookingNotification) return;
+    final bookingId = notification.resolvedBookingId;
+    if (bookingId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This booking reference is unavailable.')),
+      );
+      return;
+    }
+
+    setState(() => _openingNotificationId = notification.id);
+    await bookingDetailsController.getbookingDetails(bookId: bookingId);
+    if (!mounted) return;
+    setState(() => _openingNotificationId = null);
+
+    if (bookingDetailsController.bookDetailsInfo?.bookdetails == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to load this booking.')),
+      );
+      return;
+    }
+    Get.toNamed(
+      Routes.eReceiptScreen,
+      arguments: const {"Completed": "Active"},
+    );
+  }
 
   late ColorNotifire notifire;
   getdarkmodepreviousstate() async {
@@ -68,43 +101,73 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           itemCount: notificationController
                               .notificationInfo?.notificationData!.length,
                           itemBuilder: (context, index) {
-                            return Container(
-                              margin: EdgeInsets.all(10),
-                              child: ListTile(
-                                leading: Container(
-                                  height: 60,
-                                  width: 60,
-                                  padding: EdgeInsets.all(15),
-                                  child: Image.asset(
-                                    "assets/images/Notification1.png",
-                                    color: blueColor,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Color(0xFFeef4ff),
-                                  ),
-                                ),
-                                title: Text(
-                                  notificationController.notificationInfo
-                                          ?.notificationData![index].title ??
-                                      "",
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontFamily: FontFamily.gilroyBold,
-                                    color: notifire.getwhiteblackcolor,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  "${notificationController.notificationInfo?.notificationData![index].datetime ?? ""}",
-                                  style: TextStyle(
-                                    color: notifire.getgreycolor,
-                                    fontFamily: FontFamily.gilroyMedium,
-                                  ),
-                                ),
-                              ),
-                              decoration: BoxDecoration(
+                            final notification = notificationController
+                                .notificationInfo!.notificationData![index];
+                            return Padding(
+                              padding: EdgeInsets.all(10),
+                              child: Material(
                                 color: notifire.getblackwhitecolor,
                                 borderRadius: BorderRadius.circular(15),
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  onTap: () => _openNotification(notification),
+                                  leading: Container(
+                                    height: 60,
+                                    width: 60,
+                                    padding: EdgeInsets.all(15),
+                                    child: Image.asset(
+                                      "assets/images/Notification1.png",
+                                      color: blueColor,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Color(0xFFeef4ff),
+                                    ),
+                                  ),
+                                  title: Text(
+                                    notification.title ?? "",
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontFamily: FontFamily.gilroyBold,
+                                      color: notifire.getwhiteblackcolor,
+                                    ),
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (notification
+                                              .description?.isNotEmpty ==
+                                          true)
+                                        Text(
+                                          notification.description!,
+                                          style: TextStyle(
+                                            color: notifire.getgreycolor,
+                                            fontFamily: FontFamily.gilroyMedium,
+                                          ),
+                                        ),
+                                      Text(
+                                        "${notification.datetime ?? ""}",
+                                        style: TextStyle(
+                                          color: notifire.getgreycolor,
+                                          fontFamily: FontFamily.gilroyMedium,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  trailing:
+                                      _openingNotificationId == notification.id
+                                          ? const SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : notification.isBookingNotification
+                                              ? const Icon(Icons.chevron_right)
+                                              : null,
+                                ),
                               ),
                             );
                           },
@@ -138,7 +201,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           ),
                         )
                   : Center(
-                      child: FastSpinner(color: Darkblue,),
+                      child: FastSpinner(
+                        color: Darkblue,
+                      ),
                     ),
             ),
           ],

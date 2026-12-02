@@ -51,21 +51,22 @@ class _MyBookingScreenState extends State<MyBookingScreen>
 
   @override
   void initState() {
+    super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _tabController?.index == 0;
-    if (_tabController?.index == 0) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       myBookingController.statusWiseBook = "active";
       myBookingController.statusWiseBooking();
-    }
+    });
     getdarkmodepreviousstate();
     // reviewSummaryController.getCommisionData();
-    super.initState();
   }
 
   @override
   void dispose() {
-    super.dispose();
     _tabController?.dispose();
+    note.dispose();
+    super.dispose();
   }
 
   @override

@@ -19,6 +19,7 @@ import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
 import 'package:opendoors/utils/formaters.dart';
+import 'package:opendoors/utils/host_listing_guard.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -165,7 +166,8 @@ class _MembershipScreenState extends State<MembershipScreen> {
       floatingActionButton: getData.read("userType") == "admin"
           ? SizedBox()
           : FloatingActionButton(
-              onPressed: () {
+              onPressed: () async {
+                if (!await HostListingGuard.canAddProperty()) return;
                 // Get.toNamed(Routes.listOfPropertyScreen);
                 addPropertiesController.buyOrRent = "";
                 Get.toNamed(
@@ -419,6 +421,10 @@ class _MembershipScreenState extends State<MembershipScreen> {
                                 mainAxisExtent: 115,
                               ),
                               itemBuilder: (context, index) {
+                                final report = dashBoardController
+                                    .dashBoardInfo!.reportData[index];
+                                final reportValue =
+                                    dashBoardController.reportValue(report);
                                 return InkWell(
                                   onTap: () {
                                     if (index == 7) {
@@ -487,7 +493,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                                                   : EdgeInsets.only(left: 15),
                                               child: index / 5 == 1
                                                   ? Text(
-                                                      "${currency}${AppFormater.formatAmount(double.tryParse(dashBoardController.dashBoardInfo?.reportData[index].reportData ?? '0') ?? 0)}",
+                                                      "${currency}${AppFormater.formatAmount(double.tryParse(reportValue) ?? 0)}",
                                                       // "${currency}${dashBoardController.dashBoardInfo?.reportData[index].reportData ?? ""}",
                                                       style: TextStyle(
                                                         fontSize: 25,
@@ -499,7 +505,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                                                     )
                                                   : index / 8 == 1
                                                       ? Text(
-                                                          "${currency}${AppFormater.formatAmount(double.tryParse(dashBoardController.dashBoardInfo?.reportData[index].reportData ?? "0") ?? 0)}",
+                                                          "${currency}${AppFormater.formatAmount(double.tryParse(reportValue) ?? 0)}",
                                                           // "${currency}${dashBoardController.dashBoardInfo?.reportData[index].reportData ?? ""}",
                                                           style: TextStyle(
                                                             fontSize: 25,
@@ -510,7 +516,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                                                           ),
                                                         )
                                                       : Text(
-                                                          "${dashBoardController.dashBoardInfo?.reportData[index].reportData ?? ""}",
+                                                          reportValue,
                                                           style: TextStyle(
                                                             fontSize: 25,
                                                             color: notifire
@@ -527,10 +533,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                                                   : EdgeInsets.only(left: 15),
                                               child: Text(
                                                 dashBoardController
-                                                        .dashBoardInfo
-                                                        ?.reportData[index]
-                                                        .title ??
-                                                    "",
+                                                    .reportLabel(report),
                                                 maxLines: 1,
                                                 style: TextStyle(
                                                   color: notifire

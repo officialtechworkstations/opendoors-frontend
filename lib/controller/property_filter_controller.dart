@@ -44,6 +44,8 @@ class SearchFilterController extends GetxController implements GetxService {
   var customMaxPrice = RxnString();
   final priceRange = const RangeValues(0, 3000000).obs;
   final selectedRooms = Rxn<int>();
+  final selectedPropertyTypeId = RxnString();
+  final selectedPropertyTypeName = RxnString();
   var selectedAmenities = <String>[].obs;
   var isUsingBudgetFilter = true.obs;
 
@@ -168,6 +170,10 @@ class SearchFilterController extends GetxController implements GetxService {
     customMinPrice.value = getData.read('custom_min_price');
     customMaxPrice.value = getData.read('custom_max_price');
     selectedRooms.value = getData.read<int>('selected_rooms');
+    selectedPropertyTypeId.value =
+        getData.read<String>('selected_property_type');
+    selectedPropertyTypeName.value =
+        getData.read<String>('selected_property_type_name');
     final savedMin = double.tryParse(customMinPrice.value ?? '');
     final savedMax = double.tryParse(customMaxPrice.value ?? '');
     if (savedMin != null || savedMax != null) {
@@ -197,6 +203,8 @@ class SearchFilterController extends GetxController implements GetxService {
     save('selected_amenities', selectedAmenities.toList());
     save('selected_amenities_ids', selectedAmenitiesIds);
     save('selected_rooms', selectedRooms.value);
+    save('selected_property_type', selectedPropertyTypeId.value);
+    save('selected_property_type_name', selectedPropertyTypeName.value);
 
     Get.back();
     // Get.snackbar(
@@ -218,6 +226,9 @@ class SearchFilterController extends GetxController implements GetxService {
       minPrice: effectiveMinPrice,
       maxPrice: effectiveMaxPrice,
       facility: selectedAmenitiesIds,
+      facilityNames: selectedAmenities.toList(),
+      propertyTypeId: selectedPropertyTypeId.value,
+      propertyTypeName: selectedPropertyTypeName.value,
     );
   }
 
@@ -229,6 +240,8 @@ class SearchFilterController extends GetxController implements GetxService {
     selectedAmenities.clear();
     selectedAmenitiesIds.clear();
     selectedRooms.value = null;
+    selectedPropertyTypeId.value = null;
+    selectedPropertyTypeName.value = null;
     isUsingBudgetFilter.value = true;
 
     getData.remove('selected_budget');
@@ -238,6 +251,8 @@ class SearchFilterController extends GetxController implements GetxService {
     getData.remove('selected_amenities');
     getData.remove('selected_amenities_ids');
     getData.remove('selected_rooms');
+    getData.remove('selected_property_type');
+    getData.remove('selected_property_type_name');
 
     update();
   }
@@ -276,6 +291,7 @@ class SearchFilterController extends GetxController implements GetxService {
   bool get hasActiveFilters =>
       selectedBudget.value != null ||
       selectedRooms.value != null ||
+      selectedPropertyTypeId.value != null ||
       priceRange.value.start > 0 ||
       priceRange.value.end < 3000000 ||
       (customMinPrice.value != null && customMinPrice.value!.isNotEmpty) ||

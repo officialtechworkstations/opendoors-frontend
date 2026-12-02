@@ -34,4 +34,14 @@ void main() {
     expect(filters.effectiveMaxPrice, 250000);
     expect(filters.hasActiveFilters, isTrue);
   });
+
+  test('house type selection activates and clears with other filters', () {
+    filters.selectedPropertyTypeId.value = '4';
+
+    expect(filters.hasActiveFilters, isTrue);
+
+    filters.clearAllFilters();
+    expect(filters.selectedPropertyTypeId.value, isNull);
+    expect(filters.hasActiveFilters, isFalse);
+  });
 }

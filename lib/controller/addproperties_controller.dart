@@ -249,7 +249,10 @@ class AddPropertiesController extends GetxController implements GetxService {
         "rate": pRating.text.isEmpty ? "0" : pRating.text,
         "latitude": lat?.toString() ?? "",
         "longtitude": long?.toString() ?? "",
-        "mobile": pNumber.text,
+        // Contact details belong to the host account, not each listing form.
+        "mobile": pNumber.text.trim().isNotEmpty
+            ? pNumber.text.trim()
+            : (getData.read("UserLogin")?["mobile"]?.toString() ?? ""),
         "price": pPrice.text.replaceAll(',', ''),
         "img": base64Image,
         "party_allowed": party_allowed ? "1" : "0",
@@ -296,11 +299,8 @@ class AddPropertiesController extends GetxController implements GetxService {
   }
 
   Future<void> submitPropertyWithReel() async {
-    if (reelVideoPath == null) {
-      showToastMessage('Please upload a property reel.');
-      return;
-    }
-    if (reelThumbnailPath == null) {
+    // Reels improve a listing but must never block publishing it.
+    if (reelVideoPath != null && reelThumbnailPath == null) {
       setBusy(true);
       try {
         await _prepareReelForUpload();

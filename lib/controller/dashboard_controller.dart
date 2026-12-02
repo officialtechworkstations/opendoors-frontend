@@ -26,6 +26,41 @@ class DashBoardController extends GetxController implements GetxService {
   bool isLoading = false;
   bool isSubLoading = false;
 
+  static const Set<String> _listingDependentReports = {
+    'My Extra Images',
+    'My Gallery Category',
+    'My Gallery Images',
+  };
+
+  String reportLabel(ReportDatum report) {
+    return switch (report.title) {
+      'My Property' => 'My Listings',
+      'My Extra Images' => 'Listing Extra Images',
+      'My Gallery Category' => 'Listing Gallery Categories',
+      'My Gallery Images' => 'Listing Gallery Images',
+      'My Booking' => 'Bookings Received',
+      'My Earning' => 'Completed Host Earnings',
+      'My Enquiry' => 'Listing Enquiries',
+      'Total Review' => 'Listing Reviews',
+      'My Payout' => 'Host Payouts',
+      _ => report.title,
+    };
+  }
+
+  String reportValue(ReportDatum report) {
+    final reports = dashBoardInfo?.reportData ?? const <ReportDatum>[];
+    final propertyReport = reports.where(
+      (item) => item.title == 'My Property',
+    );
+    final propertyCount = propertyReport.isEmpty
+        ? 0
+        : int.tryParse(propertyReport.first.reportData) ?? 0;
+    if (propertyCount == 0 && _listingDependentReports.contains(report.title)) {
+      return '0';
+    }
+    return report.reportData;
+  }
+
   DashBoardController() {
     getDashBoardData();
     getPropartyTypeList();

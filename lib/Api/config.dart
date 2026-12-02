@@ -3,13 +3,6 @@
 class Config {
   static const String baseurl = 'https://admin.opendoorsapp.com/';
   // static const String baseurl = 'https://property.cscodetech.cloud/';
-  static const String notificationUrl = 'https://fcm.googleapis.com/fcm/send';
-
-  static String? firebaseKey;
-  static String leagacyKey =
-      "BM5cTva4nvwRBevdqGG3sXhozCjsX8TlggXrlmhlA5bgJBKVPx_LUTRFOYgFIsCreOMKfVDS_1DoYxSTP5uueYg";
-  static String? projectID = "open-doors-app-2025f";
-
   static const String path = baseurl + 'user_api/';
   static const String oneSignel = "363fd86a-2f46-45f2-b3c0-35717eb03369";
   // static const String oneSignel = "cdd0525b-31a1-4d16-a8ba-f823b005ae40";

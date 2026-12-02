@@ -56,6 +56,9 @@ class BookingController extends GetxController implements GetxService {
 
   getBookingDetails({String? bookId}) async {
     try {
+      isDetails = false;
+      proDetailsInfo = null;
+      update();
       Map map = {
         "book_id": bookId,
         "uid": getData.read("UserLogin")["id"].toString(),
@@ -68,7 +71,9 @@ class BookingController extends GetxController implements GetxService {
 
       if (response.statusCode == 200) {
         var result = jsonDecode(response.body);
-        proDetailsInfo = ProDetailsInfo.fromJson(result);
+        if (result["Result"] == "true") {
+          proDetailsInfo = ProDetailsInfo.fromJson(result);
+        }
       }
       isDetails = true;
       update();

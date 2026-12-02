@@ -18,7 +18,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
 # version: 0.1.0+7
-version: 1.1.8+8
+version: 1.1.9+10
 
 environment:
   sdk: '>=3.4.3 <4.0.0'
@@ -40,6 +40,7 @@ dependencies:
   cupertino_icons: ^1.0.2
   get: ^4.7.3
   http: ^1.2.2
+  http_parser: ^4.1.2
   # 3.2.0 has a country-picker race that can index an emptied search list.
   intl_phone_field: 3.1.0
   pinput: ^3.0.1
@@ -52,7 +53,7 @@ dependencies:
   flutter_google_places_hoc081098: ^2.0.0
   badges:
   fluttertoast: ^8.2.12
-  shared_preferences: ^2.0.17
+  shared_preferences: ^2.5.4
   provider:
   intl: any
   readmore: ^2.2.0
@@ -85,11 +86,9 @@ dependencies:
   photo_view: ^0.15.0
   flutter_svg: ^2.0.9
   flutter_switch: ^0.3.2
-  googleapis_auth: ^1.4.0
   dio: ^5.4.0
   device_info_plus: ^11.2.0
   panorama_viewer: ^2.0.4
-  flutter_dotenv: ^5.2.1
   file_picker:
   video_player: ^2.9.2
   video_compress: ^3.1.4
@@ -128,7 +127,6 @@ flutter:
     - assets/images/
     - assets/svg/
     - assets/
-    - .env
 
   # To add assets to your application, add an assets section, like this:
   # assets:

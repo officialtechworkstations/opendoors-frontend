@@ -1,12 +1,9 @@
 // ignore_for_file: prefer_final_fields, unused_field, prefer_typing_uninitialized_variables, use_key_in_widget_constructors, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, await_only_futures, avoid_print, prefer_const_constructors, avoid_unnecessary_containers, file_names
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/paystack_controller.dart';
 import 'package:opendoors/controller/reviewsummary_controller.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:http/http.dart' as http;
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 import '../../controller/wallet_controller.dart';
@@ -112,8 +109,6 @@ class _PaystackwebState extends State<Paystackweb> {
             // which is always true when the HTTP call itself succeeds.
             paystackController.paystackCheck(skKey: widget.skID).then((value) {
               print(
-                  " > <> <> <> <> <> <> <>? <> <> <> <> <> <> <> ${widget.skID} - ${value?["data"]?["id"]}");
-              print(
                   "PAYMENT STATUS Response: >>>>>>>>>>>>>>>> ${value?["status"]}");
 
               if (value != null &&
@@ -193,30 +188,5 @@ class _PaystackwebState extends State<Paystackweb> {
         ),
       ),
     );
-  }
-
-  void _verifyTransaction(String reference) async {
-    final url = 'https://api.paystack.co/transaction/verify/$reference';
-    final headers = {
-      'Authorization': 'Bearer YOUR_SECRET_KEY',
-      'Content-Type': 'application/json'
-    };
-
-    final response = await http.get(Uri.parse(url), headers: headers);
-    print(">:::>:>:>:>:>:>:> ${response.body}");
-    if (response.statusCode == 200) {
-      final Map<String, dynamic> responseBody = json.decode(response.body);
-      if (responseBody['data']['status'] == 'success') {
-        print("PAYMENT GET SUCCESSFUL");
-        Navigator.pop(
-            context, {'status': 'successful', 'transaction_id': reference});
-      } else {
-        print("PAYMENT GET FAILiER");
-        Navigator.pop(context, {'status': 'failed'});
-      }
-    } else {
-      print("PAYMENT GET ERROR");
-      Navigator.pop(context, {'status': 'error'});
-    }
   }
 }

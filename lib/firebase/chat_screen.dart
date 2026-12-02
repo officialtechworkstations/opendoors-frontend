@@ -5,7 +5,6 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -98,9 +97,7 @@ class _ChatPageState extends State<ChatPage> {
 
       fields = value.data();
 
-      if (fields != null && fields["isOnline"] == false) {
-        sendPushMessage(message, getData.read("UserLogin")["name"], fmctoken);
-      } else {
+      if (fields == null || fields["isOnline"] != false) {
         print("user online");
       }
 
@@ -179,25 +176,10 @@ class _ChatPageState extends State<ChatPage> {
       }
 
       if (!alreadySent) {
-        FirebaseFirestore.instance
-            .collection('opendoors_users')
-            .doc(widget.resiverUserId)
-            .get()
-            .then((value) async {
-          final fields = value.data();
-          if (fields != null && fields["isOnline"] == false) {
-            final token = fields["token"]?.toString() ?? "";
-            if (token.isNotEmpty) {
-              sendPushMessage("Property inquiry: $title",
-                  getData.read("UserLogin")["name"], token);
-            }
-          }
-          await chatservices.sendMessage(
-              receiverId: widget.resiverUserId, messeage: messageJson);
-        }).catchError((e) {
-          // Silently swallow transient Firestore errors; user can re-send later.
-          print("Chat: failed to send initial property message: $e");
-        });
+        await chatservices.sendMessage(
+          receiverId: widget.resiverUserId,
+          messeage: messageJson,
+        );
       }
     } catch (e) {
       // Transient Firebase errors (unavailable) are swallowed here so the
@@ -700,47 +682,6 @@ class _ChatPageState extends State<ChatPage> {
         ],
       ),
     );
-  }
-
-  void sendPushMessage(String body, String title, String token) async {
-    final dio = Dio();
-
-    print("++++send meshj++++:--  ${Config.firebaseKey}");
-    try {
-      final response = await dio.post(
-        'https://fcm.googleapis.com/v1/projects/${Config.projectID}/messages:send',
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ${Config.firebaseKey}',
-          },
-        ),
-        data: jsonEncode({
-          'message': {
-            'token': token,
-            'notification': {
-              'title': title,
-              'body': body,
-            },
-            'data': {
-              'click_action': 'FLUTTER_NOTIFICATION_CLICK',
-              'id': getData.read("UserLogin")["id"],
-              'name': getData.read("UserLogin")["name"],
-              'propic': getData.read("UserLogin")["pro_pic"],
-              'status': 'done'
-            },
-          }
-        }),
-      );
-
-      if (response.statusCode == 200) {
-        print('done');
-      } else {
-        print('Failed to send push notification: ${response.data}');
-      }
-    } catch (e) {
-      print("Error push notificatioDDn: $e");
-    }
   }
 }
 
