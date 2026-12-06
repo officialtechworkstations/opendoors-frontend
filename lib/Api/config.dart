@@ -14,7 +14,6 @@ class Config {
   // static const paymentBaseUrl = baseurl;
 
   static const String smstype = 'sms_type.php';
-  static const String paystackpayment = 'paystack/index.php';
   static const String calendar = 'calendar.php';
   static const String reviewlist = 'review_list.php';
   static const String msgotp = 'msg_otp.php';
@@ -32,7 +31,6 @@ class Config {
   static const String faqApi = 'u_faq.php';
   static const String editProfileApi = 'u_profile_edit.php';
   static const String walletReportApi = 'u_wallet_report.php';
-  static const String walletUpdateApi = 'u_wallet_up.php';
   static const String referDataGetApi = 'u_getdata.php';
   static const String homeDataApi = 'u_home_data.php';
   static const String nearbyProperties = 'u_nearby_properties.php';
@@ -58,7 +56,6 @@ class Config {
   static const String deletAccount = 'acc_delete.php';
 
   static const String subScribeList = 'u_package.php';
-  static const String packagePurchase = 'u_package_purchase.php';
   static const String dashboardApi = 'u_dashboard.php';
   static const String propertyList = 'u_property_list.php';
   static const String addPropertyApi = 'u_property_add.php';

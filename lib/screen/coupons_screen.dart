@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors, sort_child_properties_last, prefer_const_literals_to_create_immutables, prefer_interpolation_to_compose_strings, avoid_print, prefer_const_constructors_in_immutables, must_be_immutable
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/controller/coupon_controller.dart';
@@ -128,8 +128,10 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      couponController.couponListInfo
-                                              ?.couponlist![index].couponTitle ??
+                                      couponController
+                                              .couponListInfo
+                                              ?.couponlist![index]
+                                              .couponTitle ??
                                           "",
                                       maxLines: 2,
                                       style: TextStyle(
@@ -142,8 +144,10 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            couponController.couponListInfo
-                                                    ?.couponlist![index].cDesc ??
+                                            couponController
+                                                    .couponListInfo
+                                                    ?.couponlist![index]
+                                                    .cDesc ??
                                                 "",
                                             maxLines: 2,
                                             style: TextStyle(
@@ -156,7 +160,8 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                         ),
                                         TextButton(
                                           onPressed: () {
-                                            print("PRICE  > : > : > :> : > :> : > $price");
+                                            print(
+                                                "PRICE  > : > : > :> : > :> : > $price");
                                             if (double.parse(price) >=
                                                 int.parse(couponController
                                                         .couponListInfo
@@ -171,20 +176,24 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                                     .id,
                                               );
                                               Get.back(result: {
-                                                "coupAdded" : true,
+                                                "coupAdded": true,
                                                 "copAmt": int.parse(
                                                     couponController
                                                             .couponListInfo
                                                             ?.couponlist![index]
-                                                            .cValue ?? ""),
+                                                            .cValue ??
+                                                        ""),
                                                 "fname": "",
                                                 "lname": "",
                                                 "gender": "",
                                                 "email": "",
                                                 "mobile": "",
                                                 "ccode": "",
-                                                "couponCode": couponController.couponListInfo
-                                                        ?.couponlist![index].couponCode ?? "",
+                                                "couponCode": couponController
+                                                        .couponListInfo
+                                                        ?.couponlist![index]
+                                                        .couponCode ??
+                                                    "",
                                               });
                                             }
                                           },
@@ -227,7 +236,9 @@ class _CouponsScreenState extends State<CouponsScreen> {
                       },
                     )
                   : Center(
-                      child: FastSpinner(color: Darkblue,),
+                      child: FastSpinner(
+                        color: Darkblue,
+                      ),
                     ),
             );
           }),

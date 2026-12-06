@@ -2,16 +2,14 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/wallet_controller.dart';
 import 'package:opendoors/model/fontfamily_model.dart';
-import 'package:opendoors/screen/home_screen.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
-import 'package:opendoors/utils/formaters.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -45,6 +43,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
   void initState() {
     super.initState();
     getPackage();
+    walletController.getReferData();
   }
 
   void getPackage() async {
@@ -100,7 +99,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                   height: 20,
                 ),
                 Text(
-                  "Earn ${currency + AppFormater.formatAmount(double.tryParse(walletController.refercredit) ?? 0)} for Each\n Friend you refer",
+                  "Earn NGN3500 for each friend you refer",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 20,
@@ -153,7 +152,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                             width: 15,
                           ),
                           Text(
-                            "Friend get ${currency + AppFormater.formatAmount(double.tryParse(walletController.refercredit) ?? 0)} on their first complete\ntransaction",
+                            "Friend gets N2000 off their first booking",
                             textAlign: TextAlign.start,
                             style: TextStyle(
                               fontFamily: FontFamily.gilroyMedium,
@@ -178,7 +177,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                             width: 15,
                           ),
                           Text(
-                            "You get ${currency + AppFormater.formatAmount(double.tryParse(walletController.signupcredit) ?? 0)} on your wallet ",
+                            "You get N1500 in your wallet once they join",
                             textAlign: TextAlign.start,
                             style: TextStyle(
                               fontFamily: FontFamily.gilroyMedium,
@@ -272,17 +271,24 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
   }
 
   Future<void> shareFun() async {
-    print("!!!!!!!!!!" + appName.toString());
-    print("!!!!!!!!!!" + packageName.toString());
-    final String text =
-        'Hey! Now use our app to share with your family or friends. User will get wallet amount on your 1st successful transaction. Enter my referral code ${walletController.rCode} & Enjoy your shopping !!!';
-
-    final String linkUrl =
-        'https://play.google.com/store/apps/details?id=$packageName';
-
+    if (walletController.rCode.trim().isEmpty) {
+      await walletController.getReferData();
+    }
+    if (!mounted) return;
+    if (walletController.rCode.trim().isEmpty) {
+      showToastMessage('Your referral code is unavailable. Please try again.');
+      return;
+    }
+    packageInfo ??= await PackageInfo.fromPlatform();
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
     await Share.share(
-      '$text\n$linkUrl',
-      subject: appName,
+      'Join OpenDoors with my referral code ${walletController.rCode}. '
+      'Get N2000 off your first booking.\n'
+      'https://play.google.com/store/apps/details?id=${packageInfo!.packageName}',
+      subject: 'OpenDoors referral',
+      sharePositionOrigin:
+          box == null ? null : box.localToGlobal(Offset.zero) & box.size,
     );
   }
 }

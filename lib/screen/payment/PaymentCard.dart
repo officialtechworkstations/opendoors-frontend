@@ -1,6 +1,6 @@
 // ignore_for_file: file_names, constant_identifier_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opendoors/utils/Colors.dart';
 
 class Strings {
@@ -87,7 +87,6 @@ class CardUtils {
 
     var fourDigitsYear = convertYearTo4Digits(year);
     if ((fourDigitsYear < 1) || (fourDigitsYear > 2099)) {
-
       return 'Expiry year is invalid';
     }
 
@@ -201,7 +200,6 @@ class CardUtils {
     int sum = 0;
     int length = input.length;
     for (var i = 0; i < length; i++) {
-
       int digit = int.parse(input[length - i - 1]);
 
       if (i % 2 == 1) {

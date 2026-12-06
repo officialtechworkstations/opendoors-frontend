@@ -1,12 +1,9 @@
 import UIKit
 import Flutter
 import GoogleMaps
-// import FirebaseCore
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
-  // private static var isFirebaseConfigured = false
-
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -17,17 +14,10 @@ import GoogleMaps
       UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
     }
 
-    GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
-  // func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-  //   GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-  //    // Configure Firebase only once
-  //   if !AppDelegate.isFirebaseConfigured {
-  //     FirebaseApp.configure()
-  //     AppDelegate.isFirebaseConfigured = true
-  //   }
-  //   // FirebaseApp.configure()
-  // }
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+  }
 }

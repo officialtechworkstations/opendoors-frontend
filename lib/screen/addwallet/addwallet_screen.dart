@@ -2,8 +2,8 @@
 
 import 'dart:developer';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
@@ -539,8 +539,6 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                                                 .toString()
                                                 .split(",")
                                                 .last;
-                                            print(
-                                                ">>>>>>>>>>>>>>>> >>>>>>>>>>>>>>>>> >>>>>>>>>>>>>>>>> >>>>>${paystackID}");
                                             razorpaykey =
                                                 "${reviewSummaryController.paymentInfo!.paymentdata![i].attributes}";
                                             paymenttital =
@@ -677,14 +675,12 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                     onclick: () async {
-                      print("----------->>" + razorpaykey.toString());
                       if (paymenttital == "Razorpay") {
                         Get.back();
                         openCheckout();
                       } else if (paymenttital == "Pay TO Owner") {
                       } else if (paymenttital == "Paypal") {
                         List<String> keyList = razorpaykey.split(",");
-                        print(keyList.toString());
                         paypalPayment(
                           numericValue.toString(),
                           keyList[0],
@@ -694,29 +690,20 @@ class _AddWalletScreenState extends State<AddWalletScreen> {
                         Get.back();
                         stripePayment();
                       } else if (paymenttital == "PayStack") {
-                        paystackController
-                            .paystack(numericValue.toString())
-                            .then(
-                          (value) {
-                            print(
-                                ">>>>>>>>>>>>>>>> URL >>>>>>>>>>>>>>>>> >>>>>>>>>>>>>>>>> >>>>>${paystackController.paystackData!.data!.authorizationUrl}");
-                            Get.to(() => Paystackweb(
-                                      url: paystackController
-                                          .paystackData!.data!.authorizationUrl,
-                                      skID: paystackID,
-                                    ))!
-                                .then((value) {
-                              if (verifyPaystack == 1) {
-                                walletController.getWalletUpdateData();
-                                walletController.amount.text = "";
-                                showToastMessage("Payment Successfully");
-                                Get.back();
-                              } else {
-                                Get.back();
-                              }
-                            });
-                          },
+                        final paid = await openPaystackCheckout(
+                          purpose: 'wallet',
+                          amount: walletController.amount.text
+                              .trim()
+                              .replaceAll(',', ''),
                         );
+                        if (paid) {
+                          await walletController.getWalletReportData();
+                          await walletController.homePageController
+                              .getHomeDataApi();
+                          walletController.amount.clear();
+                          showToastMessage('Payment verified successfully');
+                          Get.back();
+                        }
                       } else if (paymenttital == "FlutterWave") {
                         Get.to(() => FlutterWave(
                                   totalAmount: numericValue

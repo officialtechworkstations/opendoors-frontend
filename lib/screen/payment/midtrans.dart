@@ -1,5 +1,5 @@
 // ignore_for_file: prefer_final_fields, unused_field, prefer_typing_uninitialized_variables, use_key_in_widget_constructors, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, await_only_futures, avoid_print, prefer_const_constructors, avoid_unnecessary_containers, file_names
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
@@ -47,7 +47,8 @@ class _MidTransState extends State<MidTrans> {
       params = const PlatformWebViewControllerCreationParams();
     }
 
-    final WebViewController controller = WebViewController.fromPlatformCreationParams(params);
+    final WebViewController controller =
+        WebViewController.fromPlatformCreationParams(params);
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -89,8 +90,8 @@ class _MidTransState extends State<MidTrans> {
           );
         },
       )
-
-      ..loadRequest(Uri.parse("${Config.baseurl}Midtrans/index.php?name=test&email=${widget.email}&phone=${widget.phonNumber}&amt=${widget.totalAmount}"));
+      ..loadRequest(Uri.parse(
+          "${Config.baseurl}Midtrans/index.php?name=test&email=${widget.email}&phone=${widget.phonNumber}&amt=${widget.totalAmount}"));
 
     if (controller.platform is AndroidWebViewController) {
       AndroidWebViewController.enableDebugging(true);
@@ -99,7 +100,6 @@ class _MidTransState extends State<MidTrans> {
     }
 
     _controller = controller;
-
   }
 
   @override
@@ -119,7 +119,9 @@ class _MidTransState extends State<MidTrans> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            child: FastSpinner(color: Darkblue,),
+                            child: FastSpinner(
+                              color: Darkblue,
+                            ),
                           ),
                           SizedBox(height: Get.height * 0.02),
                           SizedBox(
@@ -158,7 +160,9 @@ class _MidTransState extends State<MidTrans> {
         ),
         body: Center(
           child: Container(
-            child: FastSpinner(color: Darkblue,),
+            child: FastSpinner(
+              color: Darkblue,
+            ),
           ),
         ),
       );

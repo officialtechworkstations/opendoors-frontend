@@ -2,7 +2,6 @@
 
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
@@ -73,41 +72,8 @@ class SubscribeController extends GetxController implements GetxService {
 
   bool isPlanLoading = false;
   packagePurchaseApi({String? otid, String? pName, String? walAmt}) async {
-    try {
-      Map map = {
-        "uid": getData.read("UserLogin")["id"],
-        "plan_id": planId,
-        "transaction_id": otid,
-        "pname": price != "0" ? pName : "Trial",
-        "wall_amt": walAmt ?? "0",
-      };
-      debugPrint(map.toString());
-      Uri uri = Uri.parse(Config.path + Config.packagePurchase);
-      var response = await http.post(
-        uri,
-        body: jsonEncode(map),
-      );
-      if (response.statusCode == 200) {
-        var result = jsonDecode(response.body);
-        print(result.toString());
-        if (result["Result"] == "true") {
-          dashBoardController.getDashBoardData();
-          getSubscribeDetailsList();
-          isPlanLoading = false;
-          update();
-          showToastMessage(result["ResponseMsg"]);
-        } else {
-          isPlanLoading = false;
-          update();
-        }
-      } else {
-        isPlanLoading = false;
-        update();
-      }
-    } catch (e) {
-      isPlanLoading = false;
-      update();
-      print(e.toString());
-    }
+    isPlanLoading = false;
+    update();
+    showToastMessage('Use PayStack checkout to activate a subscription.');
   }
 }

@@ -1,9 +1,8 @@
 // ignore_for_file: avoid_print, prefer_interpolation_to_compose_strings, prefer_typing_uninitialized_variables
 
 import 'dart:convert';
-import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
@@ -51,36 +50,7 @@ class WalletController extends GetxController implements GetxService {
   }
 
   getWalletUpdateData() async {
-    try {
-      Map map = {
-        "uid": getData.read("UserLogin")["id"].toString(),
-        "wallet": amount.text,
-      };
-
-      log(map.toString());
-      Uri uri = Uri.parse(Config.path + Config.walletUpdateApi);
-      var response = await http.post(
-        uri,
-        body: jsonEncode(map),
-      );
-
-      if (response.statusCode == 200) {
-        var result = jsonDecode(response.body);
-        // print("BODY HERE $result");
-        results = result["Result"];
-        walletMsg = result["ResponseMsg"];
-        if (results == "true") {
-          getWalletReportData();
-          homePageController.getHomeDataApi(
-            countryId: getData.read("countryId"),
-          );
-          Get.back();
-          showToastMessage(walletMsg);
-        }
-      }
-    } catch (e) {
-      print("BODY HERE" + e.toString());
-    }
+    showToastMessage('Use PayStack checkout to top up your wallet.');
   }
 
   getReferData() async {

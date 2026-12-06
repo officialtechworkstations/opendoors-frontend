@@ -10,6 +10,7 @@ import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/wallet_controller.dart';
 import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/utils/Colors.dart';
+import 'package:opendoors/utils/stay_dates.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
@@ -22,7 +23,7 @@ class BookrealEstateController extends GetxController implements GetxService {
 
   DateTime selectedDate = DateTime.now();
   List<DateTime> selectedDates = [];
-  String  selectedDatees = '';
+  String selectedDatees = '';
   String dateCount = '';
 
   String checkIn = '';
@@ -37,53 +38,19 @@ class BookrealEstateController extends GetxController implements GetxService {
   String rangeCount = '';
   bool visible = false;
   bool chack = false;
-  List days = [];
+  List<DateTime> days = [];
 
   int currentValue = 0;
 
 // =======================
-  final commissionRate = [
-    {
-      "amount": "2.50",
-      "type": "percentage",
-      "max_amount": "0.00",
-      "range_from": "0.00",
-      "range_to": "400000.00"
-    },
-    {
-      "amount": "1.00",
-      "type": "percentage",
-      "max_amount": "0.00",
-      "range_from": "400001.00",
-      "range_to": "1000000.00"
-    },
-    {
-      "amount": "0.50",
-      "type": "percentage",
-      "max_amount": "0.00",
-      "range_from":
-          "1000001.00", // Fixed: was 1000000.00, overlapped with previous range
-      "range_to": "100000000.00"
-    }
-  ];
-
-// ======================================
-  double getOrderCommissionRate(double amount) {
-    for (var i = 0; i < commissionRate.length; i++) {
-      final rangeFrom = double.parse(commissionRate[i]["range_from"]!);
-      final rangeTo = double.parse(commissionRate[i]["range_to"]!);
-
-      if (amount >= rangeFrom && amount <= rangeTo) {
-        return double.parse(commissionRate[i]["amount"]!);
-      }
-    }
-    return 0;
-  }
+  // Host deduction: 10% of accommodation only, never a guest surcharge.
+  // The backend must enforce this at settlement; fees are excluded.
+  double getOrderCommissionRate(double amount) => 10;
 
   double calculateTheOrderCommission(double amount) {
     final rate = getOrderCommissionRate(amount);
 
-    // Convert percentage to decimal (2.50% = 0.025)
+    // Apply the requested flat 10% rate.
     final commissionAmount = (rate / 100) * amount;
     return commissionAmount;
   }
@@ -91,23 +58,17 @@ class BookrealEstateController extends GetxController implements GetxService {
 
   void onSelectionChanged(DateRangePickerSelectionChangedArgs args) {
     if (args.value is PickerDateRange) {
-      days = [];
+      final selection = args.value as PickerDateRange;
+      final start = selection.startDate;
+      final end = selection.endDate;
+      days = billableStayNights(start, end);
       checkDateResult = "true";
-      checkIn = '${DateFormat('dd/MM/yyyy').format(args.value.startDate)}';
-      // ignore: lines_longer_than_80_chars
-      checkOut =
-          '${DateFormat('dd/MM/yyyy').format(args.value.endDate ?? args.value.startDate)}';
-
-      check_in = '${DateFormat('yyyy-MM-dd').format(args.value.startDate)}';
-      check_out =
-          '${DateFormat('yyyy-MM-dd').format(args.value.endDate ?? args.value.startDate)}';
-      String che = checkIn.split('/').first;
-      String out = checkOut.split('/').first;
-
-      for (var i = int.parse(che); i <= int.parse(out); i++) {
-        days.add(i);
-      }
-      visible = true;
+      checkDateMsg = '';
+      checkIn = start == null ? '' : DateFormat('dd/MM/yyyy').format(start);
+      checkOut = end == null ? '' : DateFormat('dd/MM/yyyy').format(end);
+      check_in = start == null ? '' : DateFormat('yyyy-MM-dd').format(start);
+      check_out = end == null ? '' : DateFormat('yyyy-MM-dd').format(end);
+      visible = days.isNotEmpty;
       update();
     } else if (args.value is DateTime) {
       selectedDatees = args.value.toString();
@@ -128,6 +89,9 @@ class BookrealEstateController extends GetxController implements GetxService {
     dateCount = '';
     checkIn = '';
     checkOut = '';
+    check_in = '';
+    check_out = '';
+    days = [];
     rangeCount = '';
     visible = false;
     chack = false;
@@ -148,6 +112,10 @@ class BookrealEstateController extends GetxController implements GetxService {
   bool checkDate = true;
 
   checkDateApi({String? pid}) async {
+    if (days.isEmpty || check_in.isEmpty || check_out.isEmpty) {
+      showToastMessage('Select a checkout date after check-in.');
+      return;
+    }
     checkDate = false;
     update();
     try {

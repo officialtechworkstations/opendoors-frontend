@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors, unnecessary_new, prefer_interpolation_to_compose_strings, avoid_print, unused_field, sort_child_properties_last, prefer_const_literals_to_create_immutables, prefer_final_fields, unnecessary_string_interpolations, unnecessary_brace_in_string_interps
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/bookrealestate_controller.dart';
 import 'package:opendoors/controller/homepage_controller.dart';

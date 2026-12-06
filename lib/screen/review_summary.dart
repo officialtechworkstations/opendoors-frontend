@@ -9,7 +9,6 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/paystack_controller.dart';
 import 'package:opendoors/screen/payment/2checkout.dart';
-import 'package:opendoors/screen/payment/Paystackweb.dart';
 import 'package:opendoors/screen/payment/payfast.dart';
 import 'package:opendoors/screen/payment/senangpay.dart';
 import 'package:intl/intl.dart';
@@ -91,7 +90,6 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
 
   String? selectidPay = "0";
   String razorpaykey = "";
-  String paystackID = "";
   String? paymenttital;
   String formattedDate = "";
 
@@ -150,7 +148,8 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
 
       wallet = homePageController.homeDatatInfo?.homeData!.wallet ?? "";
 
-      tex = double.parse("${(totalprice * walletController.tex / 100)}");
+      // Product decision: no tax on new bookings for now.
+      tex = 0.0;
 
       currentTotalprice = (totalprice + tex - copAmt);
 
@@ -695,7 +694,7 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                               width: 20,
                             ),
                             Text(
-                              "${"Amount".tr} (${bookrealEstateController.days.length} ${"days".tr})",
+                              "${"Amount".tr} (${bookrealEstateController.days.length} ${bookrealEstateController.days.length == 1 ? "night".tr : "nights".tr})",
                               style: TextStyle(
                                 fontFamily: FontFamily.gilroyMedium,
                                 fontSize: 15,
@@ -719,34 +718,6 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                         ),
                         SizedBox(
                           height: 15,
-                        ),
-                        Row(
-                          children: [
-                            SizedBox(
-                              width: 20,
-                            ),
-                            Text(
-                              "${"Tax".tr}(${walletController.tex}%)",
-                              style: TextStyle(
-                                fontFamily: FontFamily.gilroyMedium,
-                                fontSize: 15,
-                                color: notifire.getwhiteblackcolor,
-                              ),
-                            ),
-                            Spacer(),
-                            Text(
-                              // '',
-                              "${currency}${AppFormater.formatAmount(double.tryParse(tex?.toString() ?? '0') ?? 0)}",
-                              style: TextStyle(
-                                fontFamily: FontFamily.gilroyBold,
-                                fontSize: 15,
-                                color: notifire.getwhiteblackcolor,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 20,
-                            ),
-                          ],
                         ),
                         // SizedBox(
                         //   height: 15,
@@ -1325,15 +1296,6 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                                 child: InkWell(
                                   onTap: () async {
                                     setState(() {
-                                      paystackID = reviewSummaryController
-                                          .paymentInfo!
-                                          .paymentdata![i]
-                                          .attributes
-                                          .toString()
-                                          .split(",")
-                                          .last;
-                                      print(
-                                          " PAYSTACK ATTRIBUTE > L > L> > L >L> L>  L>  L> L > L > $paystackID");
                                       razorpaykey =
                                           "${reviewSummaryController.paymentInfo!.paymentdata![i].attributes}";
                                       paymenttital = reviewSummaryController
@@ -1500,58 +1462,10 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                                     Get.back();
                                     stripePayment();
                                   } else if (paymenttital == "PayStack") {
-                                    await paystackController
-                                        .paystack(currentTotalprice.toString());
-
-                                    _isLoadingPaymentNotifier.value =
-                                        false; // Reset loading state after payment process
-                                    _shouldRoute.value =
-                                        false; // Reset the route flag
-
-                                    print(
-                                        "< > >< >< >< >< >< >< >< >< ><>>< ${paystackController.paystackData!.data!.authorizationUrl}>");
-                                    Get.to(() => Paystackweb(
-                                              url: paystackController
-                                                  .paystackData!
-                                                  .data!
-                                                  .authorizationUrl,
-                                              skID: paystackID,
-                                            ))!
-                                        .then((otid) {
-                                      Get.back();
-                                      if (verifyPaystack == 1) {
-                                        bookApiData(otid);
-                                        showToastMessage("Payment Successful");
-                                      }
-
-                                      // else: user cancelled — Paystackweb already closed
-                                      // itself, so we simply stay on the review screen.
-                                    });
-
-                                    //     .then(
-                                    //   (value) {
-                                    //     _shouldRoute.value =
-                                    //         true; // Set the flag to true when the URL is ready
-                                    //     print(
-                                    //         "< > >< >< >< >< >< >< >< >< ><>>< ${paystackController.paystackData!.data!.authorizationUrl}>");
-                                    //     Get.to(() => Paystackweb(
-                                    //               url: paystackController
-                                    //                   .paystackData!
-                                    //                   .data!
-                                    //                   .authorizationUrl,
-                                    //               skID: paystackID,
-                                    //             ))!
-                                    //         .then((otid) {
-                                    //       if (verifyPaystack == 1) {
-                                    //         bookApiData(otid);
-                                    //         showToastMessage(
-                                    //             "Payment Successful");
-                                    //       }
-                                    //       // else: user cancelled — Paystackweb already closed
-                                    //       // itself, so we simply stay on the review screen.
-                                    //     });
-                                    //   },
-                                    // );
+                                    _isLoadingPaymentNotifier.value = false;
+                                    _shouldRoute.value = false;
+                                    showToastMessage(
+                                        'Booking checkout is temporarily unavailable.');
                                   } else if (paymenttital == "FlutterWave") {
                                     Get.to(() => FlutterWave(
                                               totalAmount:

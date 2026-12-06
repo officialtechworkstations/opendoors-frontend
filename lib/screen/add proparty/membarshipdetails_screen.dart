@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables, sort_child_properties_last, unnecessary_brace_in_string_interps, unnecessary_string_interpolations
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
@@ -166,54 +166,50 @@ class _MemberShipDetailsState extends State<MemberShipDetails> {
                                       ],
                                     ),
                                     Spacer(),
-                                    Container(
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Container(
-                                            height: 35,
-                                            alignment: Alignment.bottomLeft,
-                                            child: Text(
-                                              "${currency} ",
-                                              style: TextStyle(
-                                                fontSize: 25,
-                                                fontFamily:
-                                                    FontFamily.gilroyBold,
-                                                color: Darkblue,
-                                              ),
-                                            ),
-                                          ),
-                                          Text(
-                                            AppFormater.formatAmount(double
-                                                    .tryParse(dashBoardController
-                                                            .subDetailsInfo
-                                                            ?.subscribedetails![
-                                                                0]
-                                                            .amount ??
-                                                        "0") ??
-                                                0),
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Container(
+                                          height: 35,
+                                          alignment: Alignment.bottomLeft,
+                                          child: Text(
+                                            "${currency} ",
                                             style: TextStyle(
-                                              fontSize: 30,
+                                              fontSize: 25,
                                               fontFamily: FontFamily.gilroyBold,
                                               color: Darkblue,
                                             ),
                                           ),
-                                          // Container(
-                                          //   height: 35,
-                                          //   width: 20,
-                                          //   alignment: Alignment.bottomLeft,
-                                          //   child: Text(
-                                          //     "${currency}",
-                                          //     style: TextStyle(
-                                          //       fontSize: 14,
-                                          //       fontFamily: FontFamily.gilroyBold,
-                                          //       color: Darkblue,
-                                          //     ),
-                                          //   ),
-                                          // )
-                                        ],
-                                      ),
+                                        ),
+                                        Text(
+                                          AppFormater.formatAmount(double
+                                                  .tryParse(dashBoardController
+                                                          .subDetailsInfo
+                                                          ?.subscribedetails![0]
+                                                          .amount ??
+                                                      "0") ??
+                                              0),
+                                          style: TextStyle(
+                                            fontSize: 30,
+                                            fontFamily: FontFamily.gilroyBold,
+                                            color: Darkblue,
+                                          ),
+                                        ),
+                                        // Container(
+                                        //   height: 35,
+                                        //   width: 20,
+                                        //   alignment: Alignment.bottomLeft,
+                                        //   child: Text(
+                                        //     "${currency}",
+                                        //     style: TextStyle(
+                                        //       fontSize: 14,
+                                        //       fontFamily: FontFamily.gilroyBold,
+                                        //       color: Darkblue,
+                                        //     ),
+                                        //   ),
+                                        // )
+                                      ],
                                     ),
                                     SizedBox(
                                       width: 10,

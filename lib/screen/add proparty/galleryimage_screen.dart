@@ -1,6 +1,6 @@
 // ignore_for_file: sort_child_properties_last, prefer_const_constructors
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/controller/galleryimage_controller.dart';
@@ -100,7 +100,7 @@ class _GallertImageScreenState extends State<GallertImageScreen> {
                       ? galleryImageController
                               .addGalleryInfo!.gallerylist.isNotEmpty
                           ? ListView.builder(
-                    padding: EdgeInsets.only(top: 10),
+                              padding: EdgeInsets.only(top: 10),
                               itemCount: galleryImageController
                                   .addGalleryInfo?.gallerylist.length,
                               shrinkWrap: true,
@@ -125,14 +125,20 @@ class _GallertImageScreenState extends State<GallertImageScreen> {
                                               child: FadeInImage.assetNetwork(
                                                 fadeInCurve: Curves.easeInCirc,
                                                 placeholder:
-                                                "assets/images/ezgif.com-crop.gif",
+                                                    "assets/images/ezgif.com-crop.gif",
                                                 height: 48,
                                                 width: 48,
-                                                imageErrorBuilder: (context, error, stackTrace) {
-                                                 return Image.asset("assets/images/ezgif.com-crop.gif",height: 48,width: 48,fit: BoxFit.cover,);
+                                                imageErrorBuilder: (context,
+                                                    error, stackTrace) {
+                                                  return Image.asset(
+                                                    "assets/images/ezgif.com-crop.gif",
+                                                    height: 48,
+                                                    width: 48,
+                                                    fit: BoxFit.cover,
+                                                  );
                                                 },
                                                 image:
-                                                "${Config.imageUrl}${galleryImageController.addGalleryInfo?.gallerylist[index].image ?? ""}",
+                                                    "${Config.imageUrl}${galleryImageController.addGalleryInfo?.gallerylist[index].image ?? ""}",
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -159,7 +165,8 @@ class _GallertImageScreenState extends State<GallertImageScreen> {
                                                           FontFamily.gilroyBold,
                                                       fontSize: 16,
                                                     ),
-                                                    overflow: TextOverflow.ellipsis,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                   Text(
                                                     galleryImageController
@@ -170,8 +177,8 @@ class _GallertImageScreenState extends State<GallertImageScreen> {
                                                     style: TextStyle(
                                                       color: notifire
                                                           .getwhiteblackcolor,
-                                                      fontFamily:
-                                                          FontFamily.gilroyMedium,
+                                                      fontFamily: FontFamily
+                                                          .gilroyMedium,
                                                     ),
                                                   ),
                                                 ],
@@ -226,13 +233,23 @@ class _GallertImageScreenState extends State<GallertImageScreen> {
                                                         ?.gallerylist[index]
                                                         .categoryTitle ??
                                                     "";
-                                            galleryImageController.propertyWiseGalleryCat(proId: galleryImageController.addGalleryInfo?.gallerylist[index].id).then((value) {
-                                              Get.toNamed(
-                                                  Routes.addGalleryImageScreen,
-                                                  arguments: {
-                                                    "add": "edit",
-                                                  });
-                                            },);
+                                            galleryImageController
+                                                .propertyWiseGalleryCat(
+                                                    proId:
+                                                        galleryImageController
+                                                            .addGalleryInfo
+                                                            ?.gallerylist[index]
+                                                            .id)
+                                                .then(
+                                              (value) {
+                                                Get.toNamed(
+                                                    Routes
+                                                        .addGalleryImageScreen,
+                                                    arguments: {
+                                                      "add": "edit",
+                                                    });
+                                              },
+                                            );
                                           },
                                           child: Container(
                                             height: 35,
@@ -254,41 +271,43 @@ class _GallertImageScreenState extends State<GallertImageScreen> {
                               },
                             )
                           : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 5),
-                                child: Column(
-                                  children: [
-                                    Image(
-                                      image: AssetImage(
-                                        "assets/images/Door Icon.png",
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 5),
+                                  child: Column(
+                                    children: [
+                                      Image(
+                                        image: AssetImage(
+                                          "assets/images/Door Icon.png",
+                                        ),
+                                        height: 110,
+                                        width: 110,
                                       ),
-                                      height: 110,
-                                      width: 110,
-                                    ),
-                                    Center(
-                                      child: SizedBox(
-                                        width: Get.width * 0.80,
-                                        child: Text(
-                                          "Nothing here yet,\n but your next move could change that"
-                                              .tr,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: notifire.getgreycolor,
-                                            fontFamily: FontFamily.gilroyBold,
+                                      Center(
+                                        child: SizedBox(
+                                          width: Get.width * 0.80,
+                                          child: Text(
+                                            "Nothing here yet,\n but your next move could change that"
+                                                .tr,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: notifire.getgreycolor,
+                                              fontFamily: FontFamily.gilroyBold,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          )
+                              ],
+                            )
                       : Center(
-                          child: FastSpinner(color: Darkblue,),
+                          child: FastSpinner(
+                            color: Darkblue,
+                          ),
                         ),
                 );
               }),

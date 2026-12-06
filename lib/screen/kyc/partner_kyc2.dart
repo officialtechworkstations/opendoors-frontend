@@ -1,5 +1,5 @@
 // Screen
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import 'package:opendoors/screen/kyc/widgets/controller.dart';
@@ -150,7 +150,8 @@ class KYCScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: controller.primaryColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: controller.primaryColor.withValues(alpha: 0.3)),
+        border:
+            Border.all(color: controller.primaryColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

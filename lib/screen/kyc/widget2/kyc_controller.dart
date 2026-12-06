@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:opendoors/controller/homepage_controller.dart';
+import 'package:opendoors/controller/dashboard_controller.dart';
 // Controller
 import 'dart:developer' as log;
 
@@ -13,7 +16,22 @@ import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/screen/kyc/widget2/kyc_model.dart';
 
-class KYC2Controller extends GetxController {
+class KYC2Controller extends GetxController with WidgetsBindingObserver {
+  Timer? _approvalPoll;
+  bool _fetchingDocuments = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) fetchMyDocuments();
+  }
+
+  @override
+  void onClose() {
+    _approvalPoll?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.onClose();
+  }
+
   final Color primaryColor = const Color(0xffFF4D00);
 
   var isLoadingRequirements = true.obs;
@@ -32,6 +50,11 @@ class KYC2Controller extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+    _approvalPoll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          overallStatus.value.toLowerCase() != 'approved') fetchMyDocuments();
+    });
     fetchRequiredDocuments();
     fetchMyDocuments();
   }
@@ -116,6 +139,8 @@ class KYC2Controller extends GetxController {
   }
 
   Future<void> fetchMyDocuments() async {
+    if (_fetchingDocuments || getData.read('UserLogin')?['id'] == null) return;
+    _fetchingDocuments = true;
     try {
       isLoadingMyDocuments.value = true;
 
@@ -189,7 +214,16 @@ class KYC2Controller extends GetxController {
         // log.log(myDocsResponse.overallStatus.toString());
 
         uploadedDocuments.value = myDocsResponse.documents;
+        final wasApproved = overallStatus.value.toLowerCase() == 'approved';
         overallStatus.value = myDocsResponse.overallStatus;
+        if (!wasApproved && overallStatus.value.toLowerCase() == 'approved') {
+          if (Get.isRegistered<HomePageController>()) {
+            await Get.find<HomePageController>().getHomeDataApi();
+          }
+          if (Get.isRegistered<DashBoardController>()) {
+            await Get.find<DashBoardController>().getDashBoardData();
+          }
+        }
 
         uploadedDocuments.refresh();
         overallStatus.refresh();
@@ -198,6 +232,7 @@ class KYC2Controller extends GetxController {
     } catch (e) {
       Get.snackbar('Error', 'Failed to load your documents');
     } finally {
+      _fetchingDocuments = false;
       isLoadingMyDocuments.value = false;
       // refresh();
       update();
@@ -548,7 +583,6 @@ class KYC2Controller extends GetxController {
   }
 }
 
-
 // v1
 // class KYC2Controller extends GetxController implements GetxService {
 //   final Color primaryColor = const Color(0xffFF4D00);
@@ -617,7 +651,7 @@ class KYC2Controller extends GetxController {
 //         body: jsonEncode(map),
 //         headers: {'Content-Type': 'application/json'},
 //       );
-      
+
 //       if (response.statusCode == 200) {
 //         var data = jsonDecode(response.body);
 //         var docsResponse = RequiredDocumentsResponse.fromJson(data);
@@ -697,7 +731,7 @@ class KYC2Controller extends GetxController {
 //         Uri.parse(Config.path + Config.getMyDocumentsUrl + '?uid=${userId}&user_type=${userType}'),
 //         headers: {'Content-Type': 'application/json'},
 //       );
-      
+
 //       if (response.statusCode == 200) {
 //         var data = jsonDecode(response.body);
 //         var myDocsResponse = MyDocumentsResponse.fromJson(data);
@@ -834,18 +868,18 @@ class KYC2Controller extends GetxController {
 //         'POST',
 //         Uri.parse(Config.path + Config.uploadDocumentUrl),
 //       );
-      
+
 //       request.fields['uid'] = userId.toString();
-      
+
 //       for (var file in allFiles) {
 //         request.files.add(
 //           await http.MultipartFile.fromPath('file', file.path),
 //         );
 //       }
-      
+
 //       var response = await request.send();
 //       var responseData = await response.stream.bytesToString();
-      
+
 //       if (response.statusCode == 200) {
 //         var data = jsonDecode(responseData);
 //         // Handle success

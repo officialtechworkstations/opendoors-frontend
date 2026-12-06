@@ -1,5 +1,5 @@
 // ignore_for_file: prefer_final_fields, unused_field, prefer_typing_uninitialized_variables, use_key_in_widget_constructors, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, await_only_futures, avoid_print, prefer_const_constructors, avoid_unnecessary_containers, file_names
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -44,7 +44,8 @@ class _CheckOutPaymentState extends State<CheckOutPayment> {
       params = const PlatformWebViewControllerCreationParams();
     }
 
-    final WebViewController controller = WebViewController.fromPlatformCreationParams(params);
+    final WebViewController controller =
+        WebViewController.fromPlatformCreationParams(params);
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -69,8 +70,7 @@ class _CheckOutPaymentState extends State<CheckOutPayment> {
               accessToken = uri.queryParameters["preference_id"];
             } else {
               if (uri.queryParameters["status"] == "successful") {
-                payerID =
-                await uri.queryParameters["merchant_account_id"];
+                payerID = await uri.queryParameters["merchant_account_id"];
 
                 Get.back(result: payerID);
               } else {
@@ -91,8 +91,8 @@ class _CheckOutPaymentState extends State<CheckOutPayment> {
           );
         },
       )
-
-      ..loadRequest(Uri.parse("${Config.paymentBaseUrl + "2checkout/index.php?amt=${widget.totalAmount}"}"));
+      ..loadRequest(Uri.parse(
+          "${Config.paymentBaseUrl + "2checkout/index.php?amt=${widget.totalAmount}"}"));
 
     if (controller.platform is AndroidWebViewController) {
       AndroidWebViewController.enableDebugging(true);
@@ -101,8 +101,8 @@ class _CheckOutPaymentState extends State<CheckOutPayment> {
     }
 
     _controller = controller;
-
   }
+
   @override
   Widget build(BuildContext context) {
     if (_scaffoldKey.currentState == null) {
@@ -118,7 +118,9 @@ class _CheckOutPaymentState extends State<CheckOutPayment> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            child: FastSpinner(color: Darkblue,),
+                            child: FastSpinner(
+                              color: Darkblue,
+                            ),
                           ),
                           SizedBox(height: Get.height * 0.02),
                           SizedBox(
@@ -157,7 +159,9 @@ class _CheckOutPaymentState extends State<CheckOutPayment> {
         ),
         body: Center(
           child: Container(
-            child: FastSpinner(color: Darkblue,),
+            child: FastSpinner(
+              color: Darkblue,
+            ),
           ),
         ),
       );

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -14,13 +14,17 @@ class Senangpay extends StatefulWidget {
   final String name;
   final String email;
   final String phone;
-  const Senangpay({super.key, required this.totalAmount, required this.name, required this.email, required this.phone});
+  const Senangpay(
+      {super.key,
+      required this.totalAmount,
+      required this.name,
+      required this.email,
+      required this.phone});
   @override
   State<Senangpay> createState() => _SenangpayState();
 }
 
 class _SenangpayState extends State<Senangpay> {
-
   late WebViewController _controller;
   var progress;
   String? accessToken;
@@ -43,7 +47,8 @@ class _SenangpayState extends State<Senangpay> {
       params = const PlatformWebViewControllerCreationParams();
     }
 
-    final WebViewController controller = WebViewController.fromPlatformCreationParams(params);
+    final WebViewController controller =
+        WebViewController.fromPlatformCreationParams(params);
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -58,7 +63,6 @@ class _SenangpayState extends State<Senangpay> {
             setState(() {});
           },
           onNavigationRequest: (NavigationRequest request) async {
-
             final uri = Uri.parse(request.url);
             if (uri.queryParameters["msg"] == null) {
               accessToken = uri.queryParameters["token"];
@@ -84,8 +88,8 @@ class _SenangpayState extends State<Senangpay> {
           );
         },
       )
-
-      ..loadRequest(Uri.parse("${Config.paymentBaseUrl}result.php?detail=Movers&amount=${widget.totalAmount}&order_id=$notificationId&name=${widget.name}&email=${widget.email}&phone=${widget.phone}"));
+      ..loadRequest(Uri.parse(
+          "${Config.paymentBaseUrl}result.php?detail=Movers&amount=${widget.totalAmount}&order_id=$notificationId&name=${widget.name}&email=${widget.email}&phone=${widget.phone}"));
 
     if (controller.platform is AndroidWebViewController) {
       AndroidWebViewController.enableDebugging(true);
@@ -94,21 +98,21 @@ class _SenangpayState extends State<Senangpay> {
     }
 
     _controller = controller;
-
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-          child: Stack(
-            children: [
-              WebViewWidget(controller: _controller),
-            ],
-          ),
+        child: Stack(
+          children: [
+            WebViewWidget(controller: _controller),
+          ],
+        ),
       ),
     );
   }
+
   Future readJS() async {
     setState(() {
       _controller
@@ -141,6 +145,7 @@ class _SenangpayState extends State<Senangpay> {
       });
     });
   }
+
   jsonStringToMap(String data) {
     List<String> str = data
         .replaceAll("{", "")

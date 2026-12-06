@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_literals_to_create_immutables, prefer_const_constructors, prefer_final_fields, await_only_futures, prefer_typing_uninitialized_variables, use_key_in_widget_constructors, unused_local_variable, prefer_collection_literals, unused_field, avoid_print, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, avoid_unnecessary_containers, file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
@@ -44,7 +44,8 @@ class _PayTmPaymentState extends State<PayTmPayment> {
       params = const PlatformWebViewControllerCreationParams();
     }
 
-    final WebViewController controller = WebViewController.fromPlatformCreationParams(params);
+    final WebViewController controller =
+        WebViewController.fromPlatformCreationParams(params);
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -87,8 +88,8 @@ class _PayTmPaymentState extends State<PayTmPayment> {
           );
         },
       )
-
-      ..loadRequest(Uri.parse("${Config.paymentBaseUrl + "paytm/index.php?amt=${widget.totalAmount}&uid=${widget.uid}"}"));
+      ..loadRequest(Uri.parse(
+          "${Config.paymentBaseUrl + "paytm/index.php?amt=${widget.totalAmount}&uid=${widget.uid}"}"));
 
     if (controller.platform is AndroidWebViewController) {
       AndroidWebViewController.enableDebugging(true);
@@ -97,9 +98,8 @@ class _PayTmPaymentState extends State<PayTmPayment> {
     }
 
     _controller = controller;
-
   }
-  
+
   @override
   Widget build(BuildContext context) {
     if (_scaffoldKey.currentState == null) {
@@ -115,7 +115,9 @@ class _PayTmPaymentState extends State<PayTmPayment> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            child: FastSpinner(color: Darkblue,),
+                            child: FastSpinner(
+                              color: Darkblue,
+                            ),
                           ),
                           SizedBox(height: Get.height * 0.02),
                           SizedBox(
@@ -153,7 +155,9 @@ class _PayTmPaymentState extends State<PayTmPayment> {
         ),
         body: Center(
           child: Container(
-            child: FastSpinner(color: Darkblue,),
+            child: FastSpinner(
+              color: Darkblue,
+            ),
           ),
         ),
       );

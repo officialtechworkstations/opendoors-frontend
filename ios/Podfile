@@ -35,8 +35,20 @@ target 'Runner' do
 end
 
 post_install do |installer|
+  # Intel simulators cannot use arm64 slices. Flutter's default builds both
+  # architectures for plugin fallback on Apple Silicon, which is unnecessary here.
+  intel_host = RbConfig::CONFIG['host_cpu'] == 'x86_64' &&
+    `sysctl -n hw.optional.arm64 2>/dev/null`.strip != '1'
+
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+    if intel_host
+      target.build_configurations.each do |config|
+        if config.type == :debug
+          config.build_settings['ONLY_ACTIVE_ARCH[sdk=iphonesimulator*]'] = 'YES'
+        end
+      end
+    end
     if target.name == 'BoringSSL-GRPC'
           target.source_build_phase.files.each do |file|
             if file.settings && file.settings['COMPILER_FLAGS']

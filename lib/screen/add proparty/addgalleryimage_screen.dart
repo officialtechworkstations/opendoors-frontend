@@ -71,17 +71,15 @@ class _AddGalleryImageScreenState extends State<AddGalleryImageScreen> {
         elevation: 0,
         backgroundColor: notifire.getbgcolor,
         centerTitle: true,
-        title: Container(
-          child: Text(
-            "Gallery Images".tr,
-            style: TextStyle(
-              color: notifire.getwhiteblackcolor,
-              fontFamily: FontFamily.gilroyBold,
-              fontSize: 16,
-            ),
+        title: Text(
+          "Gallery Images".tr,
+          style: TextStyle(
+            color: notifire.getwhiteblackcolor,
+            fontFamily: FontFamily.gilroyBold,
+            fontSize: 16,
           ),
         ),
-        leading:  IconButton(
+        leading: IconButton(
           onPressed: () {
             Get.back();
           },
@@ -201,66 +199,87 @@ class _AddGalleryImageScreenState extends State<AddGalleryImageScreen> {
                     SizedBox(
                       height: 10,
                     ),
-                    GetBuilder<GalleryImageController>(
-                      builder: (context) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 10),
-                          child: ExpansionTile(
-                            tilePadding: EdgeInsets.only(left: 15, right: 15),
-                            childrenPadding: EdgeInsets.only(left: 15, right: 15),
-                            initiallyExpanded: selectGalleryCat,
-                            onExpansionChanged: (value) {
-                              setState(() {
-                                selectGalleryCat = value;
-                              });
-                            },
-                            title: Text("${galleryImageController.slectStatus}", style: TextStyle(
-                              fontFamily: FontFamily.gilroyMedium,
-                              color: notifire.getwhiteblackcolor,
-                              fontSize: 14,
-                            )),
-                            trailing: Image.asset(
+                    GetBuilder<GalleryImageController>(builder: (context) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: ExpansionTile(
+                          tilePadding: EdgeInsets.only(left: 15, right: 15),
+                          childrenPadding: EdgeInsets.only(left: 15, right: 15),
+                          initiallyExpanded: selectGalleryCat,
+                          onExpansionChanged: (value) {
+                            setState(() {
+                              selectGalleryCat = value;
+                            });
+                          },
+                          title: Text("${galleryImageController.slectStatus}",
+                              style: TextStyle(
+                                fontFamily: FontFamily.gilroyMedium,
+                                color: notifire.getwhiteblackcolor,
+                                fontSize: 14,
+                              )),
+                          trailing: Image.asset(
                             'assets/images/Arrow - Down.png',
                             height: 20,
                             width: 20,
                             color: notifire.getwhiteblackcolor,
                           ),
-                            collapsedBackgroundColor: notifire.getblackwhitecolor,
-                            backgroundColor: notifire.getblackwhitecolor,
-                            collapsedShape: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(color: notifire.getborderColor)
-                            ),
-                            shape: OutlineInputBorder(
+                          collapsedBackgroundColor: notifire.getblackwhitecolor,
+                          backgroundColor: notifire.getblackwhitecolor,
+                          collapsedShape: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(15),
-                              borderSide: BorderSide(color: notifire.getborderColor)
-                            ),
-                            children: [
-                              ListView.builder(
-                                itemCount: galleryImageController.selectGalleryCat.length,
-                               shrinkWrap: true,
-                                itemBuilder: (context, index) {
-                                return galleryImageController.catId == galleryImageController.propertyWiseInfo?.galcatlist[index].id ? SizedBox() : Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 10),
-                                  child: InkWell(
-                                    onTap: () {
-                                      setState(() {
-                                        galleryImageController.catId = galleryImageController.propertyWiseInfo?.galcatlist[index].id ?? "";
-                                        galleryImageController.slectStatus = galleryImageController.selectGalleryCat[index] ?? "";
-                                      });
-                                    },
-                                      child: Text(galleryImageController.selectGalleryCat[index], style: TextStyle(
-                                        fontFamily: FontFamily.gilroyMedium,
-                                        color: notifire.getwhiteblackcolor,
-                                        fontSize: 14,
-                                      ))),
-                                );
-                              },)
-                            ],
-                          ),
-                        );
-                      }
-                    ),
+                              borderSide:
+                                  BorderSide(color: notifire.getborderColor)),
+                          shape: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide:
+                                  BorderSide(color: notifire.getborderColor)),
+                          children: [
+                            ListView.builder(
+                              itemCount: galleryImageController
+                                  .selectGalleryCat.length,
+                              shrinkWrap: true,
+                              itemBuilder: (context, index) {
+                                return galleryImageController.catId ==
+                                        galleryImageController.propertyWiseInfo
+                                            ?.galcatlist[index].id
+                                    ? SizedBox()
+                                    : Padding(
+                                        padding:
+                                            EdgeInsets.symmetric(vertical: 10),
+                                        child: InkWell(
+                                            onTap: () {
+                                              setState(() {
+                                                galleryImageController.catId =
+                                                    galleryImageController
+                                                            .propertyWiseInfo
+                                                            ?.galcatlist[index]
+                                                            .id ??
+                                                        "";
+                                                galleryImageController
+                                                        .slectStatus =
+                                                    galleryImageController
+                                                                .selectGalleryCat[
+                                                            index] ??
+                                                        "";
+                                              });
+                                            },
+                                            child: Text(
+                                                galleryImageController
+                                                    .selectGalleryCat[index],
+                                                style: TextStyle(
+                                                  fontFamily:
+                                                      FontFamily.gilroyMedium,
+                                                  color: notifire
+                                                      .getwhiteblackcolor,
+                                                  fontSize: 14,
+                                                ))),
+                                      );
+                              },
+                            )
+                          ],
+                        ),
+                      );
+                    }),
                     SizedBox(
                       height: 15,
                     ),

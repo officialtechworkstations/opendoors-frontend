@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors, must_be_immutable, use_key_in_widget_constructors, unnecessary_string_interpolations, sort_child_properties_last
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/signup_controller.dart';
@@ -220,9 +220,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(15),
                             borderSide: BorderSide(
-                              color: isvalidate
-                                  ? Colors.red.shade700
-                                  : blueColor,
+                              color:
+                                  isvalidate ? Colors.red.shade700 : blueColor,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
@@ -307,98 +306,96 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
                             signUpController
                                 .checkMobileInResetPassword(
-                                  number: number.text,
-                                  cuntryCode: cuntryCode,
-                                )
+                              number: number.text,
+                              cuntryCode: cuntryCode,
+                            )
                                 .then((value) {
-                                  if (value == "false") {
-                                    if (msgType["otp_auth"] == "No") {
-                                      forgetPasswordBottomSheet();
-                                      turnOffLoading();
-                                    } else {
-                                      if (msgType["SMS_TYPE"] == "Msg91") {
-                                        signUpController
-                                            .sendOtp(cuntryCode, number.text)
-                                            .then((value) {
-                                              if (value["Result"] == "true") {
-                                                Get.toNamed(
-                                                  Routes.otpScreen,
-                                                  arguments: {
-                                                    "number": number.text,
-                                                    "cuntryCode": cuntryCode,
-                                                    "route": "resetScreen",
-                                                    "challenge_id":
-                                                        value["challenge_id"]
-                                                            ?.toString(),
-                                                  },
-                                                );
-                                                turnOffLoading();
-                                              } else {
-                                                showToastMessage(
-                                                  'Invalid Mobile Number'.tr,
-                                                );
-                                                turnOffLoading();
-                                              }
-                                            });
-                                      } else if (msgType["SMS_TYPE"] ==
-                                          "Twilio") {
-                                        signUpController
-                                            .twilloOtp(cuntryCode, number.text)
-                                            .then((value) {
-                                              if (value != null &&
-                                                  value["Result"] == "true") {
-                                                Get.toNamed(
-                                                  Routes.otpScreen,
-                                                  arguments: {
-                                                    "number": number.text,
-                                                    "cuntryCode": cuntryCode,
-                                                    "route": "resetScreen",
-                                                    "challenge_id":
-                                                        value["challenge_id"]
-                                                            ?.toString(),
-                                                  },
-                                                );
-                                              } else {
-                                                showToastMessage(
-                                                  'Invalid Mobile Number'.tr,
-                                                );
-                                                turnOffLoading();
-                                              }
-                                            });
-                                      } else if (msgType["SMS_TYPE"] ==
-                                          "Termii") {
-                                        signUpController
-                                            .termiOtp(cuntryCode, number.text)
-                                            .then((value) {
-                                              if (value?["Result"] == "true") {
-                                                Get.toNamed(
-                                                  Routes.otpScreen,
-                                                  arguments: {
-                                                    "number": number.text,
-                                                    "cuntryCode": cuntryCode,
-                                                    "route": "resetScreen",
-                                                    "challenge_id":
-                                                        value["challenge_id"]
-                                                            ?.toString(),
-                                                  },
-                                                );
-                                                turnOffLoading();
-                                              } else {
-                                                showToastMessage(
-                                                  'Invalid Mobile Number'.tr,
-                                                );
-                                                turnOffLoading();
-                                              }
-                                            });
+                              if (value == "false") {
+                                if (msgType["otp_auth"] == "No") {
+                                  forgetPasswordBottomSheet();
+                                  turnOffLoading();
+                                } else {
+                                  if (msgType["SMS_TYPE"] == "Msg91") {
+                                    signUpController
+                                        .sendOtp(cuntryCode, number.text)
+                                        .then((value) {
+                                      if (value["Result"] == "true") {
+                                        Get.toNamed(
+                                          Routes.otpScreen,
+                                          arguments: {
+                                            "number": number.text,
+                                            "cuntryCode": cuntryCode,
+                                            "route": "resetScreen",
+                                            "challenge_id":
+                                                value["challenge_id"]
+                                                    ?.toString(),
+                                          },
+                                        );
+                                        turnOffLoading();
+                                      } else {
+                                        showToastMessage(
+                                          'Invalid Mobile Number'.tr,
+                                        );
+                                        turnOffLoading();
                                       }
-                                    }
-                                  } else {
-                                    showToastMessage(
-                                      'Invalid Mobile Number'.tr,
-                                    );
-                                    turnOffLoading();
+                                    });
+                                  } else if (msgType["SMS_TYPE"] == "Twilio") {
+                                    signUpController
+                                        .twilloOtp(cuntryCode, number.text)
+                                        .then((value) {
+                                      if (value != null &&
+                                          value["Result"] == "true") {
+                                        Get.toNamed(
+                                          Routes.otpScreen,
+                                          arguments: {
+                                            "number": number.text,
+                                            "cuntryCode": cuntryCode,
+                                            "route": "resetScreen",
+                                            "challenge_id":
+                                                value["challenge_id"]
+                                                    ?.toString(),
+                                          },
+                                        );
+                                      } else {
+                                        showToastMessage(
+                                          'Invalid Mobile Number'.tr,
+                                        );
+                                        turnOffLoading();
+                                      }
+                                    });
+                                  } else if (msgType["SMS_TYPE"] == "Termii") {
+                                    signUpController
+                                        .termiOtp(cuntryCode, number.text)
+                                        .then((value) {
+                                      if (value?["Result"] == "true") {
+                                        Get.toNamed(
+                                          Routes.otpScreen,
+                                          arguments: {
+                                            "number": number.text,
+                                            "cuntryCode": cuntryCode,
+                                            "route": "resetScreen",
+                                            "challenge_id":
+                                                value["challenge_id"]
+                                                    ?.toString(),
+                                          },
+                                        );
+                                        turnOffLoading();
+                                      } else {
+                                        showToastMessage(
+                                          'Invalid Mobile Number'.tr,
+                                        );
+                                        turnOffLoading();
+                                      }
+                                    });
                                   }
-                                });
+                                }
+                              } else {
+                                showToastMessage(
+                                  'Invalid Mobile Number'.tr,
+                                );
+                                turnOffLoading();
+                              }
+                            });
                           });
                         } else {
                           isvalidate = true;

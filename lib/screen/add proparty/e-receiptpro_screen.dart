@@ -1,6 +1,6 @@
 // ignore_for_file: file_names, prefer_const_constructors, unnecessary_brace_in_string_interps, sort_child_properties_last, unnecessary_new, prefer_typing_uninitialized_variables, unnecessary_string_interpolations, unused_local_variable
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:get/get.dart';

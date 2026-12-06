@@ -2,7 +2,7 @@
 
 import 'package:accordion/accordion.dart';
 import 'package:accordion/controllers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/faq_controller.dart';
 import 'package:opendoors/model/fontfamily_model.dart';
@@ -68,7 +68,7 @@ class _FaqScreenState extends State<FaqScreen> with TickerProviderStateMixin {
           ),
         ),
         title: Text(
-          "Helps & FAQs".tr,
+          "FAQs".tr,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w900,
@@ -118,7 +118,7 @@ class _FaqScreenState extends State<FaqScreen> with TickerProviderStateMixin {
                                 faqController.faqListInfo?.faqData![j].answer ??
                                     "",
                                 style: _contentStyle),
-                            contentHorizontalPadding: 20,
+                            contentHorizontalPadding: 15,
                             contentBorderWidth: 1,
                           ),
                       ],
@@ -179,7 +179,7 @@ class _FaqScreenState extends State<FaqScreen> with TickerProviderStateMixin {
                                 faqController.faqListInfo?.faqData![j].answer ??
                                     "",
                                 style: _contentStyle),
-                            contentHorizontalPadding: 20,
+                            contentHorizontalPadding: 15,
                             contentBorderWidth: 1),
                     ],
                   ),

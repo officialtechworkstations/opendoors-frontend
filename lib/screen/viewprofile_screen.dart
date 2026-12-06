@@ -268,6 +268,7 @@ class _ViewProfileScreenState extends State<ViewProfileScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: TextFormField(
                     controller: email,
+                    readOnly: true,
                     cursorColor: notifire.getwhiteblackcolor,
                     style: TextStyle(
                       fontFamily: FontFamily.gilroyMedium,

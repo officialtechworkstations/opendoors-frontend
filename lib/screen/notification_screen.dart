@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors, sort_child_properties_last, prefer_const_literals_to_create_immutables
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/bookingdetails_controller.dart';
 import 'package:opendoors/controller/notification_controller.dart';
@@ -82,7 +82,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           ),
         ),
         title: Text(
-          "Notification".tr,
+          "Notifications".tr,
           style: TextStyle(
             fontSize: 17,
             fontFamily: FontFamily.gilroyBold,

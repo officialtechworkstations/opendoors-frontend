@@ -98,6 +98,8 @@ dependencies:
 #  panorama: ^0.4.1
 
 
+  material_ui: any
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

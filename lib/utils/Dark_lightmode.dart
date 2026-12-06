@@ -1,6 +1,6 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opendoors/utils/Colors.dart';
 
 class ColorNotifire with ChangeNotifier {
@@ -14,8 +14,7 @@ class ColorNotifire with ChangeNotifier {
   get getbgcolor => isDark ? darkmode : bgcolor;
   get getboxcolor => isDark ? boxcolor : WhiteColor;
   get getlightblackcolor => isDark ? boxcolor : lightBlack;
-  get getwhiteblackcolor =>
-      isDark ? WhiteColor : BlackColor;
+  get getwhiteblackcolor => isDark ? WhiteColor : BlackColor;
   get getgreycolor => isDark ? greyColor : greyColor;
   get getwhitebluecolor => isDark ? WhiteColor : Darkblue;
   get getblackgreycolor => isDark ? lightBlack2 : greyColor;

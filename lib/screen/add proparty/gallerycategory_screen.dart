@@ -1,6 +1,6 @@
 // ignore_for_file: sort_child_properties_last, prefer_const_constructors, prefer_const_literals_to_create_immutables
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/gallerycategory_controller.dart';
 import 'package:opendoors/model/fontfamily_model.dart';
@@ -100,7 +100,7 @@ class _GalleryCategoryScreenState extends State<GalleryCategoryScreen> {
                       ? galleryCategoryController
                               .galleryCatInfo!.galcatlist.isNotEmpty
                           ? ListView.builder(
-                    padding: EdgeInsets.only(top: 10),
+                              padding: EdgeInsets.only(top: 10),
                               itemCount: galleryCategoryController
                                   .galleryCatInfo?.galcatlist.length,
                               shrinkWrap: true,
@@ -119,9 +119,9 @@ class _GalleryCategoryScreenState extends State<GalleryCategoryScreen> {
                                             SizedBox(
                                               width: 10,
                                             ),
-
                                             ClipRRect(
-                                              borderRadius: BorderRadius.circular(10),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
                                               child: Image.asset(
                                                 "assets/images/Image (2).png",
                                                 height: 48,
@@ -236,41 +236,43 @@ class _GalleryCategoryScreenState extends State<GalleryCategoryScreen> {
                               },
                             )
                           : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 5),
-                                child: Column(
-                                  children: [
-                                    Image(
-                                      image: AssetImage(
-                                        "assets/images/Door Icon.png",
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 5),
+                                  child: Column(
+                                    children: [
+                                      Image(
+                                        image: AssetImage(
+                                          "assets/images/Door Icon.png",
+                                        ),
+                                        height: 110,
+                                        width: 110,
                                       ),
-                                      height: 110,
-                                      width: 110,
-                                    ),
-                                    Center(
-                                      child: SizedBox(
-                                        width: Get.width * 0.80,
-                                        child: Text(
-                                          "Nothing here yet,\n but your next move could change that"
-                                              .tr,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: notifire.getgreycolor,
-                                            fontFamily: FontFamily.gilroyBold,
+                                      Center(
+                                        child: SizedBox(
+                                          width: Get.width * 0.80,
+                                          child: Text(
+                                            "Nothing here yet,\n but your next move could change that"
+                                                .tr,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: notifire.getgreycolor,
+                                              fontFamily: FontFamily.gilroyBold,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          )
+                              ],
+                            )
                       : Center(
-                          child: FastSpinner(color: Darkblue,),
+                          child: FastSpinner(
+                            color: Darkblue,
+                          ),
                         ),
                 );
               }),

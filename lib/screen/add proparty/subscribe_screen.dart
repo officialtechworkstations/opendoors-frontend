@@ -59,7 +59,6 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
   int? _groupValue;
   String? selectidPay = "0";
   String razorpaykey = "";
-  String paystackID = "";
   String? paymenttital;
   bool walletSwitch = false;
 
@@ -811,14 +810,6 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                 child: InkWell(
                                                   onTap: () async {
                                                     setState(() {
-                                                      paystackID =
-                                                          reviewSummaryController
-                                                              .paymentInfo!
-                                                              .paymentdata![i]
-                                                              .attributes
-                                                              .toString()
-                                                              .split(",")
-                                                              .last;
                                                       razorpaykey =
                                                           "${reviewSummaryController.paymentInfo!.paymentdata![i].attributes}";
                                                       paymenttital =
@@ -975,17 +966,18 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                           onclick: () async {
+                            if (paymenttital != 'PayStack') {
+                              showToastMessage(
+                                  'Please select PayStack for verified checkout.');
+                              return;
+                            }
                             //!---- Stripe Payment ------
-                            if (totalPayment == 0) {
-                              getpackagePurchase("5");
-                              showToastMessage("Payment Successfully");
-                            } else if (paymenttital == "Razorpay") {
+                            if (paymenttital == "Razorpay") {
                               Get.back();
                               openCheckout();
                             } else if (paymenttital == "Pay TO Owner") {
                             } else if (paymenttital == "Paypal") {
                               List<String> keyList = razorpaykey.split(",");
-                              print(keyList.toString());
                               paypalPayment(
                                 totalPayment.toString(),
                                 keyList[0],
@@ -995,32 +987,18 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                               Get.back();
                               stripePayment();
                             } else if (paymenttital == "PayStack") {
-                              // String key = razorpaykey.split(",").first;
-                              // await plugin.initialize(publicKey: key);
-                              paystackController
-                                  .paystack(totalPayment.toString())
-                                  .then(
-                                (value) {
-                                  print(
-                                      "TOTAL PAYMENT ${paystackController.paystackData!.data!.authorizationUrl}");
-                                  Get.to(() => Paystackweb(
-                                            url: paystackController
-                                                .paystackData!
-                                                .data!
-                                                .authorizationUrl,
-                                            skID: paystackID,
-                                          ))!
-                                      .then((otid) {
-                                    if (verifyPaystack == 1) {
-                                      getpackagePurchase(otid);
-                                      // homePageController.getHomeDataApi();
-                                      showToastMessage("Payment Successfully");
-                                    } else {
-                                      Get.back();
-                                    }
-                                  });
-                                },
+                              final paid = await openPaystackCheckout(
+                                purpose: 'package',
+                                resourceId: subscribeController.planId,
                               );
+                              if (paid) {
+                                await subscribeController.dashBoardController
+                                    .getDashBoardData();
+                                await subscribeController
+                                    .getSubscribeDetailsList();
+                                showToastMessage(
+                                    'Subscription payment verified');
+                              }
                             } else if (paymenttital == "FlutterWave") {
                               Get.to(() => FlutterWave(
                                         totalAmount: totalPayment.toString(),

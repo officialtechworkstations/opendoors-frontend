@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables, must_be_immutable, use_key_in_widget_constructors, unnecessary_string_interpolations, sort_child_properties_last
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/controller/gallery_controller.dart';
@@ -81,16 +81,19 @@ class _GalleryScreenState extends State<GalleryScreen> {
                               padding: const EdgeInsets.only(left: 15),
                               child: SizedBox(
                                 height: 25,
-                                child: galleryController.galleryInfo!.gallerydata![index1].imglist!.isEmpty ? SizedBox() : Text(
-                                  galleryController.galleryInfo
-                                          ?.gallerydata![index1].title ??
-                                      "",
-                                  style: TextStyle(
-                                    color: notifire.getwhiteblackcolor,
-                                    fontFamily: FontFamily.gilroyBold,
-                                    fontSize: 17,
-                                  ),
-                                ),
+                                child: galleryController.galleryInfo!
+                                        .gallerydata![index1].imglist!.isEmpty
+                                    ? SizedBox()
+                                    : Text(
+                                        galleryController.galleryInfo
+                                                ?.gallerydata![index1].title ??
+                                            "",
+                                        style: TextStyle(
+                                          color: notifire.getwhiteblackcolor,
+                                          fontFamily: FontFamily.gilroyBold,
+                                          fontSize: 17,
+                                        ),
+                                      ),
                               ),
                             ),
                             SizedBox(
@@ -102,7 +105,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                                 itemBuilder: (context, index) {
                                   return InkWell(
                                     onTap: () {
-                                      Get.to(FullScreenImage(index1: index1, index2: index,));
+                                      Get.to(FullScreenImage(
+                                        index1: index1,
+                                        index2: index,
+                                      ));
                                     },
                                     child: Container(
                                       height: 115,
@@ -115,10 +121,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
                                           placeholder:
                                               "assets/images/ezgif.com-crop.gif",
                                           height: 110,
-                                          imageErrorBuilder: (context, error, stackTrace) {
-                                          return Center(child: Image.asset("assets/images/emty.gif",fit: BoxFit.cover,height: Get.height,),);
+                                          imageErrorBuilder:
+                                              (context, error, stackTrace) {
+                                            return Center(
+                                              child: Image.asset(
+                                                "assets/images/emty.gif",
+                                                fit: BoxFit.cover,
+                                                height: Get.height,
+                                              ),
+                                            );
                                           },
-                                          image: "${Config.imageUrl}${galleryController.galleryInfo?.gallerydata![index1].imglist![index]}",
+                                          image:
+                                              "${Config.imageUrl}${galleryController.galleryInfo?.gallerydata![index1].imglist![index]}",
                                           fit: BoxFit.cover,
                                         ),
                                       ),
@@ -140,7 +154,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     ),
                   )
                 : Center(
-                    child: FastSpinner(color: Darkblue,),
+                    child: FastSpinner(
+                      color: Darkblue,
+                    ),
                   ),
           ],
         );
@@ -168,15 +184,16 @@ class FullScreenImage extends StatelessWidget {
           child: Hero(
             tag: tag ?? "",
             child: PhotoViewGallery.builder(
-              itemCount: galleryController.galleryInfo?.gallerydata![index1].imglist!.length,
+              itemCount: galleryController
+                  .galleryInfo?.gallerydata![index1].imglist!.length,
               builder: (BuildContext context, int index) {
                 return PhotoViewGalleryPageOptions(
-                  imageProvider: NetworkImage("${Config.imageUrl}${galleryController.galleryInfo?.gallerydata![index1].imglist![index]}"),
+                  imageProvider: NetworkImage(
+                      "${Config.imageUrl}${galleryController.galleryInfo?.gallerydata![index1].imglist![index]}"),
                 );
               },
               pageController: PageController(initialPage: index2),
-              onPageChanged: (index) {
-              },
+              onPageChanged: (index) {},
             ),
           ),
         ),

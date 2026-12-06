@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
@@ -338,8 +338,7 @@ class _ChatListState extends State<ChatList> {
           ? const CircleAvatar(
               backgroundColor: Colors.transparent,
               radius: 25,
-              backgroundImage:
-                  AssetImage('assets/images/profile-default.png'))
+              backgroundImage: AssetImage('assets/images/profile-default.png'))
           : CircleAvatar(
               backgroundColor: Colors.transparent,
               radius: 25,

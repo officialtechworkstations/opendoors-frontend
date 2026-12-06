@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/data_store.dart';
+import 'package:opendoors/controller/dashboard_controller.dart';
+import 'package:opendoors/controller/listofproperti_controller.dart';
 import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/screen/kyc/kyc_upload.dart';
 import 'package:opendoors/screen/kyc/widget2/kyc_controller.dart';
@@ -47,7 +49,8 @@ class HostListingGuard {
 
     final kyc = Get.find<KYC2Controller>();
     await kyc.fetchMyDocuments();
-    if (kyc.overallStatus.value.toLowerCase() == 'approved') return true;
+    if (kyc.overallStatus.value.toLowerCase() == 'approved')
+      return _checkListingLimit();
 
     await Get.dialog<void>(
       AlertDialog(
@@ -72,6 +75,42 @@ class HostListingGuard {
         ],
       ),
     );
+    return false;
+  }
+
+  static Future<bool> _checkListingLimit() async {
+    final dashboard = Get.find<DashBoardController>();
+    final listings = Get.find<ListOfPropertiController>();
+    await dashboard.getDashBoardData();
+    await listings.getPropertiList();
+    if (dashboard.dashBoardInfo == null || listings.propListInfo == null) {
+      Get.snackbar('Listings',
+          'Unable to check your listing allowance. Please try again.');
+      return false;
+    }
+    final draft =
+        getData.read('listingDraft_${getData.read('UserLogin')?['id']}');
+    final pendingId =
+        draft is Map ? draft['createdPropertyId']?.toString() : null;
+    if (pendingId != null &&
+        (listings.propListInfo!.proplist ?? []).any((p) => p.id == pendingId))
+      return true;
+    if (dashboard.dashBoardInfo!.isSubscribe == 1 ||
+        (listings.propListInfo!.proplist?.length ?? 0) < 3) return true;
+    await Get.dialog<void>(AlertDialog(
+      title: const Text('Free listing limit reached'),
+      content: const Text(
+          'The free plan includes 3 listings. Subscribe to add more properties.'),
+      actions: [
+        TextButton(onPressed: Get.back, child: const Text('Not now')),
+        FilledButton(
+            onPressed: () {
+              Get.back();
+              Get.toNamed(Routes.subscribeScreen);
+            },
+            child: const Text('View plans')),
+      ],
+    ));
     return false;
   }
 }

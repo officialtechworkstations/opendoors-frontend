@@ -269,6 +269,19 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
           );
       setState(() {});
     }
+    if (manegeRoute != 'edit') {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final restored = await addPropertiesController.restoreDraft();
+        if (!mounted || !restored) return;
+        final types = dashBoardController.proTypeInfo?.typelist ?? [];
+        final matching =
+            types.where((type) => type.id == addPropertiesController.pType);
+        setState(() {
+          if (matching.isNotEmpty) selectProperty = matching.first.title;
+        });
+        showToastMessage('Your unpublished listing draft has been restored.');
+      });
+    }
     getdarkmodepreviousstate();
   }
 
@@ -678,15 +691,6 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                               border:
                                   Border.all(color: notifire.getborderColor),
                             ),
-                          ),
-                          _locationSearchField(
-                            title: "City, Country".tr,
-                            controller: addPropertiesController.pCityAndCountry,
-                            focusNode: _cityFocusNode,
-                            hint: 'Search city or area',
-                          ),
-                          SizedBox(
-                            height: 10,
                           ),
                           Padding(
                             padding: const EdgeInsets.only(left: 15),
@@ -1512,13 +1516,13 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
             child: Icon(Icons.add_photo_alternate_outlined, size: 34),
           );
         }
-        final path = addPropertiesController.imagePaths[index];
+        final photo = base64Decode(addPropertiesController.base64Images[index]);
         return Stack(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.file(File(path),
-                  width: 88, height: 88, fit: BoxFit.cover),
+              child:
+                  Image.memory(photo, width: 88, height: 88, fit: BoxFit.cover),
             ),
             Positioned(
               right: 2,
@@ -1760,20 +1764,22 @@ class _AddPropertyScreenState extends State<AddPropertyScreen> {
                 (location) => location.toLowerCase().contains(query),
               );
             },
-            onSelected: (location) {
+            onSelected: (location) async {
               controller.text = location;
               controller.selection = TextSelection.collapsed(
                 offset: controller.text.length,
               );
+              await _openMapPicker();
             },
             fieldViewBuilder: (_, fieldController, fieldFocusNode, __) =>
                 TextFormField(
               controller: fieldController,
               focusNode: fieldFocusNode,
               textInputAction: TextInputAction.search,
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Please enter $title'
-                  : null,
+              validator: (value) =>
+                  !lagosLocationOptions.contains(value?.trim())
+                      ? 'Choose a location from the suggestions'
+                      : null,
               style: TextStyle(
                 color: notifire.getwhiteblackcolor,
                 fontFamily: FontFamily.gilroyMedium,

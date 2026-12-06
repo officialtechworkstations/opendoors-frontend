@@ -1,69 +1,49 @@
-// ignore_for_file: avoid_print, prefer_interpolation_to_compose_strings
-
-import 'dart:convert';
-
 import 'package:get/get.dart';
-import 'package:opendoors/Api/config.dart';
-import 'package:opendoors/controller/reviewsummary_controller.dart';
-import 'package:opendoors/model/paystackmodel.dart';
-import 'package:http/http.dart' as http;
-import '../Api/data_store.dart';
+import 'package:opendoors/Api/data_store.dart';
+import 'package:opendoors/Api/payment_service.dart';
 
 class PaystackController extends GetxController implements GetxService {
-  bool loading = true;
-  PaystackModel? paystackData;
-  String randomKey = "";
+  bool checkoutActive = false;
 
-  Future paystack(amount) async {
-    Map body = {
-      "email": getData.read("UserLogin")["email"].toString(),
-      "amount": amount,
-      // callback_url: Paystack redirects here on success with trxref & reference params
-      "callback_url": Config.baseurl,
-      // cancel_action: Paystack redirects here when user taps the Cancel button.
-      // Without this, Paystack stays on the checkout page and the cancel button
-      // appears completely unresponsive inside the webview.
-      "metadata": {"cancel_action": Config.baseurl + "paystack/cancel"}
-    };
-    print("BOFYYYYY $body");
-
-    var response = await http.post(
-      Uri.parse(Config.baseurl + Config.paystackpayment),
-      body: jsonEncode(body),
-    );
-
-    if (response.statusCode == 200) {
-      print("object ><><><>< ${response.body}");
-      var paystackDecode = jsonDecode(response.body);
-
-      if (paystackDecode["status"] == true) {
-        loading = false;
-        paystackData = paystackModelFromJson(response.body);
-        randomKey = paystackData!.data!.reference!;
-        update();
-      }
+  Future<Map<String, dynamic>> _request(
+      Future<Map<String, dynamic>> Function(PaymentService) action) async {
+    final service =
+        PaymentService(token: (getData.read('accessToken') ?? '').toString());
+    try {
+      return await action(service);
+    } finally {
+      service.close();
     }
   }
 
-  ReviewSummaryController reviewSummaryController =
-      Get.put(ReviewSummaryController());
+  Future<Map<String, dynamic>> initialize(
+      {required String purpose, String? amount, String? resourceId}) async {
+    final data = await _request((service) => service.initialize(
+        purpose: purpose, amount: amount, resourceId: resourceId));
+    final reference = data['reference']?.toString() ?? '';
+    final url = Uri.tryParse(data['authorization_url']?.toString() ?? '');
+    if (reference.isEmpty ||
+        url == null ||
+        url.scheme != 'https' ||
+        url.host.isEmpty) {
+      throw const PaymentException(
+          'Checkout could not be opened. Please try again.');
+    }
+    await getData.write(_pendingKey(purpose), reference);
+    return data;
+  }
 
-  Future paystackCheck({required String skKey}) async {
-    var headers = {
-      'accept': 'application/json',
-      'authorization': 'Bearer $skKey',
-      'cache-control': 'no-cache',
-      'Cookie':
-          '__cf_bm=nKw4bfwPAY5QJ8dPIH0qS4Dp.Y1TlO.VD1Irv9WAQng-1719051250-1.0.1.1-jBLW_9zjUIrwPtUoTO_RneCcm.aXgbDffT6geT2F9ck0Oru98__c4SekTkQT_zcHtR45Lzil61auKdc1ds_2eA; sails.sid=s%3Aey_lysqt0ZrbDS77szUh-7g1eG_AxjFo.aq4qmVSMZzoCG9un%2FiKh4FVMyxXvAcGIcEpWLPl%2BPdA'
-    };
+  String _pendingKey(String purpose) =>
+      'pendingPayment_${getData.read('UserLogin')?['id']}_$purpose';
+  String? pendingReference(String purpose) =>
+      getData.read<String>(_pendingKey(purpose));
 
-    var request = await http.get(
-        Uri.parse('https://api.paystack.co/transaction/verify/$randomKey'),
-        headers: headers);
-
-    if (request.statusCode == 200) {
-      print("dasd as ${request.body}");
-      return jsonDecode(request.body);
-    } else {}
+  Future<Map<String, dynamic>> verify(
+      {required String purpose, required String reference}) async {
+    final result = await _request((service) => service.verify(reference));
+    if (pendingReference(purpose) == reference) {
+      await getData.remove(_pendingKey(purpose));
+    }
+    return result;
   }
 }

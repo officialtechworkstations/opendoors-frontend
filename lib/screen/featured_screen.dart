@@ -1,6 +1,6 @@
 // ignore_for_file: unnecessary_brace_in_string_interps, sort_child_properties_last, prefer_const_constructors
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';

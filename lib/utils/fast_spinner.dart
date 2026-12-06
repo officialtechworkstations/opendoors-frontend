@@ -1,6 +1,6 @@
 // ignore_for_file: prefer_const_constructors_in_immutables
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [CircularProgressIndicator] replacement that spins ~5× faster
 /// (250 ms per revolution vs the default ~1 400 ms) to convey urgency and

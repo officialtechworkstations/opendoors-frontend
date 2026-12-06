@@ -1,5 +1,5 @@
 // ignore_for_file: prefer_final_fields, unused_field, prefer_typing_uninitialized_variables, use_key_in_widget_constructors, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, await_only_futures, avoid_print, prefer_const_constructors, avoid_unnecessary_containers, file_names
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -44,7 +44,8 @@ class _MercadoPagoState extends State<MercadoPago> {
       params = const PlatformWebViewControllerCreationParams();
     }
 
-    final WebViewController controller = WebViewController.fromPlatformCreationParams(params);
+    final WebViewController controller =
+        WebViewController.fromPlatformCreationParams(params);
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -67,8 +68,7 @@ class _MercadoPagoState extends State<MercadoPago> {
               accessToken = uri.queryParameters["preference_id"];
             } else {
               if (uri.queryParameters["merchant_account_id"] != null) {
-                payerID =
-                await uri.queryParameters["merchant_account_id"];
+                payerID = await uri.queryParameters["merchant_account_id"];
 
                 Get.back(result: payerID);
               } else {
@@ -89,8 +89,8 @@ class _MercadoPagoState extends State<MercadoPago> {
           );
         },
       )
-
-      ..loadRequest(Uri.parse("${Config.paymentBaseUrl}merpago/index.php?amt=${widget.totalAmount}"));
+      ..loadRequest(Uri.parse(
+          "${Config.paymentBaseUrl}merpago/index.php?amt=${widget.totalAmount}"));
 
     if (controller.platform is AndroidWebViewController) {
       AndroidWebViewController.enableDebugging(true);
@@ -99,7 +99,6 @@ class _MercadoPagoState extends State<MercadoPago> {
     }
 
     _controller = controller;
-
   }
 
   @override
@@ -117,7 +116,9 @@ class _MercadoPagoState extends State<MercadoPago> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            child: FastSpinner(color: Darkblue,),
+                            child: FastSpinner(
+                              color: Darkblue,
+                            ),
                           ),
                           SizedBox(height: Get.height * 0.02),
                           SizedBox(
@@ -156,7 +157,9 @@ class _MercadoPagoState extends State<MercadoPago> {
         ),
         body: Center(
           child: Container(
-            child: FastSpinner(color: Darkblue,),
+            child: FastSpinner(
+              color: Darkblue,
+            ),
           ),
         ),
       );

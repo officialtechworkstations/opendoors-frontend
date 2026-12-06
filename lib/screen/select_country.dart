@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_const_constructors, sort_child_properties_last, prefer_const_literals_to_create_immutables, unnecessary_string_interpolations, prefer_adjacent_string_concatenation, avoid_print
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
@@ -25,7 +25,6 @@ class SelectCountryScreen extends StatefulWidget {
 }
 
 class _SelectCountryScreenState extends State<SelectCountryScreen> {
-
   @override
   void initState() {
     // TODO: implement initState
@@ -80,9 +79,9 @@ class _SelectCountryScreenState extends State<SelectCountryScreen> {
         return Stack(
           alignment: Alignment.center,
           children: [
-             selectCountryController.isLoading
+            selectCountryController.isLoading
                 ? SingleChildScrollView(
-                  child: SizedBox(
+                    child: SizedBox(
                       height: Get.size.height,
                       width: Get.size.width,
                       child: Padding(
@@ -92,7 +91,8 @@ class _SelectCountryScreenState extends State<SelectCountryScreen> {
                               .countryInfo?.countryData!.length,
                           shrinkWrap: true,
                           physics: BouncingScrollPhysics(),
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             mainAxisExtent: 220,
                             mainAxisSpacing: 8,
@@ -104,17 +104,17 @@ class _SelectCountryScreenState extends State<SelectCountryScreen> {
                                 setState(() {
                                   countrySelected = index;
 
-                                // save(
-                                //     "countryId",
-                                //     selectCountryController
-                                //             .countryInfo?.countryData![index].id ??
-                                //         "");
-                                // print("££££££££££££${getData.read("countryId")}");
-                                // save(
-                                //     "countryName",
-                                //     selectCountryController.countryInfo
-                                //             ?.countryData![index].title ??
-                                //         "");
+                                  // save(
+                                  //     "countryId",
+                                  //     selectCountryController
+                                  //             .countryInfo?.countryData![index].id ??
+                                  //         "");
+                                  // print("££££££££££££${getData.read("countryId")}");
+                                  // save(
+                                  //     "countryName",
+                                  //     selectCountryController.countryInfo
+                                  //             ?.countryData![index].title ??
+                                  //         "");
                                 });
                               },
                               child: Container(
@@ -156,7 +156,8 @@ class _SelectCountryScreenState extends State<SelectCountryScreen> {
                                   color: notifire.getblackwhitecolor,
                                   border: countrySelected == index
                                       ? Border.all(color: blueColor)
-                                      : Border.all(color: notifire.getborderColor),
+                                      : Border.all(
+                                          color: notifire.getborderColor),
                                 ),
                               ),
                             );
@@ -164,9 +165,11 @@ class _SelectCountryScreenState extends State<SelectCountryScreen> {
                         ),
                       ),
                     ),
-                )
+                  )
                 : Center(
-                    child: FastSpinner(color: Darkblue,),
+                    child: FastSpinner(
+                      color: Darkblue,
+                    ),
                   ),
             Positioned(
               bottom: 10,
@@ -188,17 +191,23 @@ class _SelectCountryScreenState extends State<SelectCountryScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                   onclick: () {
-                    print("££££££££££££>>>>>>>>>>>>>>>>${getData.read("countryId")}");
-                    save("countryId", selectCountryController.countryInfo?.countryData![countrySelected].id ?? "");
+                    print(
+                        "££££££££££££>>>>>>>>>>>>>>>>${getData.read("countryId")}");
                     save(
-                          "countryName",
-                          selectCountryController.countryInfo
-                                  ?.countryData![countrySelected].title ??
-                              "");
+                        "countryId",
+                        selectCountryController.countryInfo
+                                ?.countryData![countrySelected].id ??
+                            "");
+                    save(
+                        "countryName",
+                        selectCountryController.countryInfo
+                                ?.countryData![countrySelected].title ??
+                            "");
                     selectCountryController.changeCountryIndex(countrySelected);
                     homePageController.getHomeDataApi(
                         countryId: getData.read("countryId"));
-                    homePageController.getCatWiseData(countryId: getData.read("countryId"), cId: "0");
+                    homePageController.getCatWiseData(
+                        countryId: getData.read("countryId"), cId: "0");
                     searchController.getSearchData(
                         countryId: getData.read("countryId"));
                     Get.offAndToNamed(Routes.bottoBarScreen);

@@ -316,7 +316,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     height: 10,
                   ),
                   settingWidget(
-                    name: "Notification".tr,
+                    name: "Notifications".tr,
                     imagePath: "assets/images/Notification.png",
                     onTap: () {
                       Get.toNamed(Routes.notificationScreen);

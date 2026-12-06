@@ -48,7 +48,8 @@ class SearchPropertyController extends GetxController implements GetxService {
       String? propertyTypeName}) async {
     final requestVersion = ++_requestVersion;
     hasExecutedSearch = true;
-    activeLocation = search.text.trim();
+    final location = search.text.trim();
+    activeLocation = location;
     activeRooms = rooms;
     activeMinPrice = minPrice;
     activeMaxPrice = maxPrice;
@@ -63,7 +64,7 @@ class SearchPropertyController extends GetxController implements GetxService {
       // getData.read('selected_budget');
 
       Map map = {
-        "keyword": search.text.trim(),
+        "keyword": location.split(',').first.trim(),
         "uid": getData.read("UserLogin")?["id"]?.toString() ?? "0",
         "country_id": countryId ?? getData.read('countryId')?.toString() ?? '1',
         "facility": facility ?? [],
@@ -101,7 +102,7 @@ class SearchPropertyController extends GetxController implements GetxService {
         final serverResults = homesearchData?.searchPropety ?? [];
         final filteredResults = await _applyAllFilters(
           serverResults,
-          keyword: search.text.trim(),
+          keyword: location,
           propertyTypeId: propertyTypeId,
           rooms: rooms,
           minPrice: minPrice,

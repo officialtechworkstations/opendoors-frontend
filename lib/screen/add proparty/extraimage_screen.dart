@@ -1,6 +1,6 @@
 // ignore_for_file: sort_child_properties_last, prefer_const_literals_to_create_immutables, prefer_const_constructors
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/controller/extraimage_controller.dart';
@@ -100,7 +100,8 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                 return Container(
                   padding: EdgeInsets.symmetric(horizontal: 10),
                   child: extraImageController.isLoading
-                      ? extraImageController.extraListInfo!.extralist!.isNotEmpty
+                      ? extraImageController
+                              .extraListInfo!.extralist!.isNotEmpty
                           ? ListView.builder(
                               padding: EdgeInsets.only(top: 10),
                               itemCount: extraImageController
@@ -125,13 +126,19 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                                               child: FadeInImage.assetNetwork(
                                                 fadeInCurve: Curves.easeInCirc,
                                                 placeholder:
-                                                "assets/images/ezgif.com-crop.gif",
+                                                    "assets/images/ezgif.com-crop.gif",
                                                 height: 90,
-                                                imageErrorBuilder: (context, error, stackTrace) {
-                                                  return Image.asset("assets/images/ezgif.com-crop.gif",height: 48,width: 48,fit: BoxFit.cover,);
+                                                imageErrorBuilder: (context,
+                                                    error, stackTrace) {
+                                                  return Image.asset(
+                                                    "assets/images/ezgif.com-crop.gif",
+                                                    height: 48,
+                                                    width: 48,
+                                                    fit: BoxFit.cover,
+                                                  );
                                                 },
                                                 image:
-                                                "${Config.imageUrl}${extraImageController.extraListInfo?.extralist![index].image ?? ""}",
+                                                    "${Config.imageUrl}${extraImageController.extraListInfo?.extralist![index].image ?? ""}",
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -210,7 +217,8 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                                                   selectPro:
                                                       extraImageController
                                                               .extraListInfo
-                                                              ?.extralist![index]
+                                                              ?.extralist![
+                                                                  index]
                                                               .propertyTitle ??
                                                           "",
                                                   pId: extraImageController
@@ -243,9 +251,9 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                               },
                             )
                           : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Center(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Center(
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 14, vertical: 5),
@@ -258,7 +266,9 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                                           height: 110,
                                           width: 110,
                                         ),
-                                        SizedBox(height: 10,),
+                                        SizedBox(
+                                          height: 10,
+                                        ),
                                         Center(
                                           child: SizedBox(
                                             child: Text(
@@ -267,7 +277,8 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 color: notifire.getgreycolor,
-                                                fontFamily: FontFamily.gilroyBold,
+                                                fontFamily:
+                                                    FontFamily.gilroyBold,
                                               ),
                                             ),
                                           ),
@@ -276,10 +287,12 @@ class _ExtraImageScreenState extends State<ExtraImageScreen> {
                                     ),
                                   ),
                                 ),
-                            ],
-                          )
+                              ],
+                            )
                       : Center(
-                          child: FastSpinner(color: Darkblue,),
+                          child: FastSpinner(
+                            color: Darkblue,
+                          ),
                         ),
                   decoration: BoxDecoration(
                     color: notifire.getblackwhitecolor,

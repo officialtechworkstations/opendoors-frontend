@@ -2,7 +2,7 @@
 library flutter_paypal;
 
 import 'dart:core';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:opendoors/screen/paypal/src/screens/complete_payment.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -17,7 +17,8 @@ class UsePaypalScreen extends StatefulWidget {
   final String returnURL, cancelURL, note, clientId, secretKey;
   final List transactions;
   final bool sandboxMode;
-  const UsePaypalScreen({super.key, 
+  const UsePaypalScreen({
+    super.key,
     required this.onSuccess,
     required this.onError,
     required this.onCancel,
@@ -72,7 +73,7 @@ class UsePaypalScreenState extends State<UsePaypalScreen> {
         accessToken = getToken['token'];
         final transactions = getOrderParams();
         final res =
-        await services.createPaypalPayment(transactions, accessToken);
+            await services.createPaypalPayment(transactions, accessToken);
         if (res["approvalUrl"] != null) {
           setState(() {
             checkoutUrl = res["approvalUrl"].toString();
@@ -140,7 +141,7 @@ class UsePaypalScreenState extends State<UsePaypalScreen> {
     }
 
     final WebViewController controller =
-    WebViewController.fromPlatformCreationParams(params);
+        WebViewController.fromPlatformCreationParams(params);
 
     controller
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -256,38 +257,38 @@ class UsePaypalScreenState extends State<UsePaypalScreen> {
               children: [
                 Expanded(
                     child: Container(
-                      padding:
+                  padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(20)),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.lock_outline,
-                            color: Uri.parse(navUrl).hasScheme
-                                ? Colors.green
-                                : Darkblue,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 5),
-                          Expanded(
-                            child: Text(
-                              navUrl,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 14),
-                            ),
-                          ),
-                          SizedBox(width: pageLoading ? 5 : 0),
-                          pageLoading
-                              ? const SpinKitFadingCube(
-                            color: Color(0xFFEB920D),
-                            size: 10.0,
-                          )
-                              : const SizedBox()
-                        ],
+                  decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(20)),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        color: Uri.parse(navUrl).hasScheme
+                            ? Colors.green
+                            : Darkblue,
+                        size: 18,
                       ),
-                    ))
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          navUrl,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                      SizedBox(width: pageLoading ? 5 : 0),
+                      pageLoading
+                          ? const SpinKitFadingCube(
+                              color: Color(0xFFEB920D),
+                              size: 10.0,
+                            )
+                          : const SizedBox()
+                    ],
+                  ),
+                ))
               ],
             ),
             elevation: 0,
@@ -297,38 +298,37 @@ class UsePaypalScreenState extends State<UsePaypalScreen> {
             width: MediaQuery.of(context).size.width,
             child: loading
                 ? const Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: SpinKitFadingCube(
-                      color: Color(0xFFEB920D),
-                      size: 30.0,
-                    ),
-                  ),
-                ),
-              ],
-            )
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: SpinKitFadingCube(
+                            color: Color(0xFFEB920D),
+                            size: 30.0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
                 : loadingError
-                ? Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: NetworkError(
-                        loadData: loadPayment,
-                        message: "Something went wrong,"),
-                  ),
-                ),
-              ],
-            )
-                : Column(
-              children: [
-                Expanded(
-                  child: WebViewWidget(controller: _controller),
-                ),
-              ],
-            ),
+                    ? Column(
+                        children: [
+                          Expanded(
+                            child: Center(
+                              child: NetworkError(
+                                  loadData: loadPayment,
+                                  message: "Something went wrong,"),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          Expanded(
+                            child: WebViewWidget(controller: _controller),
+                          ),
+                        ],
+                      ),
           )),
     );
   }
 }
-

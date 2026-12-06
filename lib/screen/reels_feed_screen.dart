@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -1175,7 +1175,8 @@ class _ReelPlayerPageState extends State<ReelPlayerPage>
                                   _activeBoostSpeed! < 1
                                       ? Icons.fast_rewind_rounded
                                       : Icons.fast_forward_rounded,
-                                  color: Colors.white.withValues(alpha: iconOpacity),
+                                  color: Colors.white
+                                      .withValues(alpha: iconOpacity),
                                   size: 32,
                                   shadows: const [
                                     Shadow(
@@ -1189,7 +1190,8 @@ class _ReelPlayerPageState extends State<ReelPlayerPage>
                               Text(
                                 _activeBoostSpeed! < 1 ? '0.5×' : '2×',
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: iconOpacity),
+                                  color: Colors.white
+                                      .withValues(alpha: iconOpacity),
                                   fontSize: 13,
                                   fontFamily: FontFamily.gilroyBold,
                                   shadows: const [
@@ -2118,7 +2120,8 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                   decoration: BoxDecoration(
                     color: Colors.red.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: Colors.red.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     _error!,
@@ -2155,7 +2158,8 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                                     Icon(
                                       Icons.chat_bubble_outline_rounded,
                                       size: 48,
-                                      color: subTextColor.withValues(alpha: 0.4),
+                                      color:
+                                          subTextColor.withValues(alpha: 0.4),
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
@@ -2170,7 +2174,8 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                                     Text(
                                       'Be the first to comment!',
                                       style: TextStyle(
-                                        color: subTextColor.withValues(alpha: 0.6),
+                                        color:
+                                            subTextColor.withValues(alpha: 0.6),
                                         fontSize: 13,
                                         fontFamily: FontFamily.gilroyMedium,
                                       ),

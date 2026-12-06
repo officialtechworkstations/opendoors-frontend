@@ -226,7 +226,87 @@ class AddPropertiesController extends GetxController implements GetxService {
     update();
   }
 
+  String get _draftKey => 'listingDraft_${getData.read('UserLogin')?['id']}';
+
+  Map<String, TextEditingController> get _draftFields => {
+        'title': pTitle,
+        'number': pNumber,
+        'address': pAddress,
+        'price': pPrice,
+        'partyCost': pPartyCost,
+        'caution': pCaution,
+        'description': propertyAddress,
+        'beds': totalBeds,
+        'bathrooms': totalBathroom,
+        'sqft': pSqft,
+        'rating': pRating,
+        'guests': pGest,
+      };
+
+  Future<void> saveDraft() async {
+    await getData.write(_draftKey, {
+      'fields':
+          _draftFields.map((key, controller) => MapEntry(key, controller.text)),
+      'countryId': countryId,
+      'pType': pType,
+      'pbuySell': pbuySell,
+      'status': status,
+      'facilities': selectedIndexes.toList(),
+      'lat': lat,
+      'long': long,
+      'confirmedAddress': _confirmedAddressKey,
+      'locationConfirmed': _locationManuallySelected,
+      'partyAllowed': party_allowed,
+      'cautionEnabled': caution_fee_setting,
+      'images': base64Images.toList(),
+      'imagePaths': imagePaths.toList(),
+      'reelVideo': reelVideoPath,
+      'reelThumbnail': reelThumbnailPath,
+      'createdPropertyId': createdPropertyId,
+    });
+  }
+
+  Future<bool> restoreDraft() async {
+    final draft = getData.read(_draftKey);
+    if (draft is! Map) return false;
+    final fields = draft['fields'];
+    if (fields is Map) {
+      _draftFields.forEach(
+          (key, controller) => controller.text = fields[key]?.toString() ?? '');
+    }
+    countryId = draft['countryId']?.toString() ?? '1';
+    pType = draft['pType']?.toString() ?? '';
+    pbuySell = draft['pbuySell']?.toString() ?? '1';
+    status = draft['status']?.toString() ?? '';
+    selectedIndexes = List<dynamic>.from(draft['facilities'] ?? []);
+    lat = draft['lat'];
+    long = draft['long'];
+    _confirmedAddressKey = draft['confirmedAddress'];
+    _locationManuallySelected = draft['locationConfirmed'] == true;
+    party_allowed = draft['partyAllowed'] == true;
+    caution_fee_setting = draft['cautionEnabled'] != false;
+    base64Images.addAll(List<String>.from(draft['images'] ?? []));
+    imagePaths.addAll(List<String>.from(draft['imagePaths'] ?? []));
+    path = imagePaths.isEmpty ? null : imagePaths.first;
+    base64Image = base64Images.isEmpty ? '' : base64Images.first;
+    createdPropertyId = draft['createdPropertyId'];
+    final video = draft['reelVideo']?.toString();
+    if (video != null && !await File(video).exists()) {
+      showToastMessage(
+          'Please reselect the reel; its temporary file is no longer available.');
+    }
+    if (video != null && await File(video).exists()) {
+      reelVideoPath = video;
+      final thumbnail = draft['reelThumbnail']?.toString();
+      if (thumbnail != null && await File(thumbnail).exists())
+        reelThumbnailPath = thumbnail;
+    }
+    update();
+    return true;
+  }
+
   addPropertyApi() async {
+    await saveDraft();
     if (!await _resolvePropertyCoordinates()) return;
     String str = selectedIndexes.toSet().toList().join(",");
     try {
@@ -285,6 +365,7 @@ class AddPropertiesController extends GetxController implements GetxService {
             return;
           }
           createdPropertyId = newPropertyId;
+          await saveDraft();
           await _uploadMediaAndFinish(propertyId: newPropertyId);
         } else {
           showToastMessage(result["ResponseMsg"]);
@@ -299,6 +380,7 @@ class AddPropertiesController extends GetxController implements GetxService {
   }
 
   Future<void> submitPropertyWithReel() async {
+    await saveDraft();
     // Reels improve a listing but must never block publishing it.
     if (reelVideoPath != null && reelThumbnailPath == null) {
       setBusy(true);
@@ -312,12 +394,9 @@ class AddPropertiesController extends GetxController implements GetxService {
       }
     }
     if (createdPropertyId != null) {
-      setBusy(true);
-      try {
-        await _uploadMediaAndFinish(propertyId: createdPropertyId!);
-      } finally {
-        setBusy(false);
-      }
+      // Persist any changes made while recovering a partially published listing.
+      propId = createdPropertyId!;
+      await editPropertyApi(completingDraft: true);
       return;
     }
     await addPropertyApi();
@@ -390,8 +469,11 @@ class AddPropertiesController extends GetxController implements GetxService {
             onProgress: onProgress,
           );
         }
+        reelVideoPath = null;
+        reelThumbnailPath = null;
+        if (!isEdit) await saveDraft();
       }
-      await _uploadAdditionalImages(propertyId);
+      await _uploadAdditionalImages(propertyId, isEdit: isEdit);
       await listOfPropertiController.getPropertiList();
       if (Get.isRegistered<HomePageController>()) {
         await Get.find<HomePageController>().getHomeDataApi();
@@ -399,6 +481,7 @@ class AddPropertiesController extends GetxController implements GetxService {
       final message = isEdit
           ? 'Property updated successfully.'
           : 'Property added successfully.';
+      if (!isEdit) await getData.remove(_draftKey);
       emptyAllDetails();
       showToastMessage(message);
       Get.back();
@@ -423,12 +506,14 @@ class AddPropertiesController extends GetxController implements GetxService {
       }
       showToastMessage(
           'Property saved, but one or more additional photos failed to upload.');
-      Get.back();
+      if (!isEdit) await saveDraft();
     }
   }
 
-  Future<void> _uploadAdditionalImages(String propertyId) async {
-    for (final image in base64Images.skip(1)) {
+  Future<void> _uploadAdditionalImages(String propertyId,
+      {bool isEdit = false}) async {
+    while (base64Images.length > 1) {
+      final image = base64Images[1];
       final response = await http.post(
         Uri.parse(Config.path + Config.addExtraImage),
         body: jsonEncode({
@@ -445,6 +530,9 @@ class AddPropertiesController extends GetxController implements GetxService {
       if (result['Result']?.toString() != 'true') {
         throw Exception('One of the additional photos could not be uploaded.');
       }
+      base64Images.removeAt(1);
+      imagePaths.removeAt(1);
+      if (!isEdit) await saveDraft();
     }
   }
 
@@ -467,7 +555,7 @@ class AddPropertiesController extends GetxController implements GetxService {
     setBusy(false);
   }
 
-  editPropertyApi() async {
+  editPropertyApi({bool completingDraft = false}) async {
     if (!await _resolvePropertyCoordinates(editing: true)) return;
     if (reelVideoPath != null && reelThumbnailPath == null) {
       setBusy(true);
@@ -532,7 +620,8 @@ class AddPropertiesController extends GetxController implements GetxService {
           'property_id': propId,
         });
         if (result["Result"] == "true") {
-          await _uploadMediaAndFinish(propertyId: propId, isEdit: true);
+          await _uploadMediaAndFinish(
+              propertyId: propId, isEdit: !completingDraft);
         } else {
           showToastMessage(result["ResponseMsg"]);
         }
