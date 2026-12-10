@@ -6,12 +6,13 @@ import 'dart:developer';
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
+import 'package:opendoors/Api/auth_session.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/firebase/auth_service.dart';
 import 'package:opendoors/model/msgotp_model.dart';
 import 'package:opendoors/screen/viewprofile_screen.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -312,19 +313,18 @@ class SignUpController extends GetxController implements GetxService {
           signUpMsg = result["ResponseMsg"];
           showToastMessage(signUpMsg);
           save("UserLogin", result["UserLogin"]);
-          final accessToken = result['access_token']?.toString();
-          if (accessToken != null && accessToken.isNotEmpty) {
-            final expiresIn =
-                int.tryParse(result['expires_in']?.toString() ?? '') ?? 86400;
-            save('accessToken', accessToken);
-            save(
-              'accessTokenExpiresAt',
-              DateTime.now()
-                  .add(Duration(seconds: expiresIn))
-                  .millisecondsSinceEpoch,
-            );
+          if (!await AuthSession.saveTokens(
+            Map<String, dynamic>.from(result),
+            requireRefreshToken: true,
+          )) {
+            return {
+              ...Map<String, dynamic>.from(result),
+              'Result': 'false',
+              'ResponseMsg':
+                  'Your account was created, but secure sign-in is unavailable. Please sign in.',
+            };
           }
-          firebaseNewuser();
+          await firebaseNewuser();
           OneSignal.User.addTags({"user_id": getData.read("UserLogin")["id"]});
           update();
         }
@@ -522,17 +522,16 @@ class SignUpController extends GetxController implements GetxService {
           await prefs.setBool('Firstuser', true);
           signUpMsg = result["ResponseMsg"] ?? "Sign Up Done Successfully!";
           save("UserLogin", result["UserLogin"]);
-          final accessToken = result["access_token"]?.toString();
-          if (accessToken != null && accessToken.isNotEmpty) {
-            final expiresIn =
-                int.tryParse(result["expires_in"]?.toString() ?? "") ?? 86400;
-            save("accessToken", accessToken);
-            save(
-              "accessTokenExpiresAt",
-              DateTime.now()
-                  .add(Duration(seconds: expiresIn))
-                  .millisecondsSinceEpoch,
-            );
+          if (!await AuthSession.saveTokens(
+            Map<String, dynamic>.from(result),
+            requireRefreshToken: true,
+          )) {
+            return {
+              ...Map<String, dynamic>.from(result),
+              'Result': 'false',
+              'ResponseMsg':
+                  'Your account was created, but secure sign-in is unavailable. Please sign in.',
+            };
           }
 
           try {

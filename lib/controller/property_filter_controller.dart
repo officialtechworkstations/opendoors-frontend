@@ -6,7 +6,7 @@ import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';

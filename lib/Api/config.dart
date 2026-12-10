@@ -38,6 +38,8 @@ class Config {
   static const String favouriteList = 'u_favlist.php';
   static const String propertyDetails = 'u_property_details.php';
   static const String chatNotice = 'u_chat_notice.php';
+  static const String chatNotify = 'chat/notify.php';
+  static const String firebaseToken = 'auth/firebase_token.php';
   static const String searchApi = 'u_search_property.php';
   static const String getFacility = 'u_facility.php';
   static const String checDateApi = 'u_check.php';

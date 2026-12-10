@@ -5,7 +5,7 @@ import 'dart:convert';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/model/gallery_info.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class GalleryController extends GetxController implements GetxService {
   GalleryInfo? galleryInfo;

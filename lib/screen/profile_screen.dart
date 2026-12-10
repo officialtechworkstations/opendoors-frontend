@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
+import 'package:opendoors/Api/auth_session.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/faq_controller.dart';
 import 'package:opendoors/controller/login_controller.dart';
@@ -22,7 +23,7 @@ import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/screen/login_screen.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,15 +105,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         });
       }
     })();
-  }
-
-  Future<dynamic> isUserLogOut(String uid) async {
-    CollectionReference collectionReference =
-        FirebaseFirestore.instance.collection('opendoors_users');
-    await collectionReference.doc(uid).set(
-      {"uid": uid, "token": ""},
-      SetOptions(merge: true),
-    );
   }
 
   @override
@@ -837,7 +829,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       final userId = getData.read("UserLogin")?["id"];
                       if (userId != null) {
                         try {
-                          await isUserLogOut(userId.toString());
+                          await AuthSession.logout();
                         } catch (error, stackTrace) {
                           AppLogger.error(
                             'Auth',

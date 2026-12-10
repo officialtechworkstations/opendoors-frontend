@@ -103,6 +103,16 @@ Future<void> initOneSignal() async {
   final subscriptionId = OneSignal.User.pushSubscription.id;
   print("OneSignal Subscription ID: $subscriptionId");
 
+  OneSignal.Notifications.addClickListener((event) {
+    final data = event.notification.additionalData;
+    if (data != null) {
+      unawaited(routeNotificationData(
+        data,
+        title: event.notification.title,
+      ));
+    }
+  });
+
   // // Add user tags after initialization
   // if (getData.read("UserLogin") != null) {
   //   OneSignal.User.addTags({"user_id": getData.read("UserLogin")["id"]});

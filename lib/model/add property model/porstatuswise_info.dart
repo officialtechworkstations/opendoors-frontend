@@ -46,6 +46,7 @@ class Statuswise {
   String? totalDay;
   String? rate;
   String? bookStatus;
+  String? paymentStatus;
 
   Statuswise({
     this.bookId,
@@ -57,6 +58,7 @@ class Statuswise {
     this.totalDay,
     this.rate,
     this.bookStatus,
+    this.paymentStatus,
   });
 
   factory Statuswise.fromJson(Map<String, dynamic> json) => Statuswise(
@@ -69,6 +71,7 @@ class Statuswise {
     totalDay: json["total_day"],
     rate: json["rate"],
     bookStatus: json["book_status"],
+    paymentStatus: json["payment_status"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -81,5 +84,6 @@ class Statuswise {
     "total_day": totalDay,
     "rate": rate,
     "book_status": bookStatus,
+    "payment_status": paymentStatus,
   };
 }

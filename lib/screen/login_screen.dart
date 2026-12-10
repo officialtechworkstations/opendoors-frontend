@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 InkWell(
                   onTap: () {
-                    getData.read('isLoginBack')
+                    getData.read('isLoginBack') == true
                         ? Get.toNamed(Routes.bottoBarScreen)
                         : Get.back();
                   },

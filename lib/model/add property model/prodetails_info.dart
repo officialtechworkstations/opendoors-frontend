@@ -65,6 +65,7 @@ class Bookdetails {
   String? cancleReason;
   String? customerName;
   String? customerMobile;
+  String? paymentStatus;
 
   Bookdetails({
     this.bookId,
@@ -95,6 +96,7 @@ class Bookdetails {
     this.cancleReason,
     this.customerName,
     this.customerMobile,
+    this.paymentStatus,
   });
 
   factory Bookdetails.fromJson(Map<String, dynamic> json) => Bookdetails(
@@ -126,6 +128,7 @@ class Bookdetails {
     cancleReason: json["cancle_reason"],
     customerName: json["customer_name"],
     customerMobile: json["customer_mobile"],
+    paymentStatus: json["payment_status"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -157,5 +160,6 @@ class Bookdetails {
     "cancle_reason": cancleReason,
     "customer_name": customerName,
     "customer_mobile": customerMobile,
+    "payment_status": paymentStatus,
   };
 }

@@ -2,8 +2,8 @@
 
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
@@ -59,6 +59,7 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
   int? _groupValue;
   String? selectidPay = "0";
   String razorpaykey = "";
+  String paystackID = "";
   String? paymenttital;
   bool walletSwitch = false;
 
@@ -810,6 +811,14 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                                                 child: InkWell(
                                                   onTap: () async {
                                                     setState(() {
+                                                      paystackID =
+                                                          reviewSummaryController
+                                                              .paymentInfo!
+                                                              .paymentdata![i]
+                                                              .attributes
+                                                              .toString()
+                                                              .split(",")
+                                                              .last;
                                                       razorpaykey =
                                                           "${reviewSummaryController.paymentInfo!.paymentdata![i].attributes}";
                                                       paymenttital =
@@ -966,13 +975,11 @@ class _SubscribeScreenState extends State<SubscribeScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                           onclick: () async {
-                            if (paymenttital != 'PayStack') {
-                              showToastMessage(
-                                  'Please select PayStack for verified checkout.');
-                              return;
-                            }
                             //!---- Stripe Payment ------
-                            if (paymenttital == "Razorpay") {
+                            if (totalPayment == 0) {
+                              getpackagePurchase("5");
+                              showToastMessage("Payment Successfully");
+                            } else if (paymenttital == "Razorpay") {
                               Get.back();
                               openCheckout();
                             } else if (paymenttital == "Pay TO Owner") {

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:opendoors/Api/config.dart';
+import 'package:opendoors/Api/auth_session.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/model/reel.dart';
 import 'package:opendoors/utils/app_logger.dart';
@@ -16,7 +17,49 @@ class ReelsApiException implements Exception {
 }
 
 class ReelsApiService {
-  ReelsApiService({Dio? dio}) : _dio = dio ?? Dio();
+  ReelsApiService({Dio? dio}) : _dio = dio ?? Dio() {
+    _dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final uri = Uri.tryParse(options.uri.toString());
+        if (uri != null && uri.path.startsWith('/user_api/')) {
+          final token = await AuthSession.tokenForRequest();
+          if (token != null) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+        }
+        handler.next(options);
+      },
+      onError: (error, handler) async {
+        final response = error.response;
+        final options = error.requestOptions;
+        final uri = options.uri;
+        final body = response?.data;
+        final code = body is Map ? body['error_code']?.toString() : null;
+        final shouldRefresh = response?.statusCode == 401 &&
+            const {'AUTH_TOKEN_INVALID', 'AUTH_TOKEN_REVOKED'}.contains(code) &&
+            uri.path.startsWith('/user_api/') &&
+            options.extra['auth_retry'] != true &&
+            options.data is! FormData;
+        if (!shouldRefresh) {
+          handler.next(error);
+          return;
+        }
+        final token = await AuthSession.refreshAccessToken();
+        if (token == null) {
+          handler.next(error);
+          return;
+        }
+        options
+          ..headers['Authorization'] = 'Bearer $token'
+          ..extra['auth_retry'] = true;
+        try {
+          handler.resolve(await _dio.fetch<dynamic>(options));
+        } on DioException catch (retryError) {
+          handler.next(retryError);
+        }
+      },
+    ));
+  }
 
   final Dio _dio;
 
@@ -37,25 +80,16 @@ class ReelsApiService {
   }
 
   void _requireAccessToken() {
-    final headers = _authenticatedOptions.headers;
-    if (headers == null || !headers.containsKey('Authorization')) {
-      final hasToken =
-          (getData.read('accessToken') ?? getData.read('access_token'))
-                  ?.toString()
-                  .trim()
-                  .isNotEmpty ==
-              true;
-      final expiresAt = int.tryParse(
-        getData.read('accessTokenExpiresAt')?.toString() ?? '',
-      );
-      AppLogger.warning('ReelsApi', 'No usable API session', data: {
-        'token_present': hasToken,
-        'expiry_present': expiresAt != null,
-        'expired': expiresAt != null &&
-            DateTime.now().millisecondsSinceEpoch >= expiresAt,
-      });
+    final hasToken =
+        (getData.read('accessToken') ?? getData.read('access_token'))
+                ?.toString()
+                .trim()
+                .isNotEmpty ==
+            true;
+    if (!hasToken) {
+      AppLogger.warning('ReelsApi', 'No API session');
       throw const ReelsApiException(
-        'Your session has expired. Please sign in again.',
+        'Please sign in to continue.',
         code: 'AUTH_TOKEN_INVALID',
         statusCode: 401,
       );

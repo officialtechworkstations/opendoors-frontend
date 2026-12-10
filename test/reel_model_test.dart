@@ -30,6 +30,26 @@ void main() {
     expect(reel.property?.ownerImage, 'images/users/grace.jpg');
   });
 
+  test('upgrades backend media URLs to HTTPS and falls back to media paths',
+      () {
+    final reel = Reel.fromJson({
+      'reel_id': 16,
+      'prop_id': 42,
+      'reel_status': 1,
+      'video_path': 'uploads/reels/videos/reel.mp4',
+      'thumbnail_path': 'uploads/reels/thumbnails/reel.jpg',
+    });
+
+    expect(
+      reel.videoUrl,
+      'https://admin.opendoorsapp.com/uploads/reels/videos/reel.mp4',
+    );
+    expect(
+      reel.thumbnailUrl,
+      'https://admin.opendoorsapp.com/uploads/reels/thumbnails/reel.jpg',
+    );
+  });
+
   test('recognizes processing and failed reels', () {
     final processing = Reel.fromJson({
       'reel_id': '1',
@@ -86,12 +106,14 @@ void main() {
 
     expect(reel.ownerId, '7');
     expect(reel.property?.ownerId, '7');
-    expect(Reel.fromJson({
-      'id': 99,
-      'reel_id': 10,
-      'prop_id': 42,
-      'reel_status': 1,
-    }).ownerId, isNull);
+    expect(
+        Reel.fromJson({
+          'id': 99,
+          'reel_id': 10,
+          'prop_id': 42,
+          'reel_status': 1,
+        }).ownerId,
+        isNull);
   });
 
   test('extracts a property image path from image records', () {

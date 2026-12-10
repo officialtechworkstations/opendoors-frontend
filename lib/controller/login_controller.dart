@@ -10,13 +10,14 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:opendoors/Api/config.dart';
+import 'package:opendoors/Api/auth_session.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/selectcountry_controller.dart';
 import 'package:opendoors/firebase/auth_service.dart';
 import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/app_logger.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:provider/provider.dart';
@@ -208,10 +209,18 @@ class LoginController extends GetxController implements GetxService {
         await prefs.setBool('Firstuser', true);
         save("homeCall", true);
         save("UserLogin", user);
-        await _saveAccessToken(result);
+        if (!await _saveAccessToken(result)) {
+          resultCheck = "false";
+          userMessage = "Unable to start a secure session. Please try again.";
+          return {
+            ...result,
+            "Result": "false",
+            "ResponseMsg": userMessage,
+          };
+        }
         save("userType", result["type"]);
         OneSignal.User.addTags({"user_id": user["id"].toString()});
-        setfirebaselogin(
+        await setfirebaselogin(
           email: user["name"]?.toString() ?? "",
           context: context,
         );
@@ -248,7 +257,7 @@ class LoginController extends GetxController implements GetxService {
     throw const FormatException('Login response must be a JSON object');
   }
 
-  void setfirebaselogin({context, required String email}) async {
+  Future<void> setfirebaselogin({context, required String email}) async {
     final authService = Provider.of<AuthService>(context, listen: false);
 
     try {
@@ -271,15 +280,22 @@ class LoginController extends GetxController implements GetxService {
   setForgetPasswordApi({
     String? mobile,
     String? ccode,
-    // String? email,
+    String? challengeId,
+    String? otp,
   }) async {
     final numb = ensureNoZeroInitial(mobile ?? '');
+    if (challengeId?.trim().isNotEmpty != true ||
+        otp?.trim().isNotEmpty != true) {
+      showToastMessage('Verify the SMS code before resetting your password.');
+      return;
+    }
     try {
       Map map = {
         "mobile": numb,
         "ccode": ccode,
         "password": newPassword.text,
-        // "email": email,
+        "challenge_id": challengeId!.trim(),
+        "otp": otp!.trim(),
       };
 
       isSending = true;
@@ -678,12 +694,18 @@ class LoginController extends GetxController implements GetxService {
 
         save("homeCall", true);
         save("UserLogin", result["UserLogin"]);
-        await _saveAccessToken(result);
+        if (!await _saveAccessToken(result)) {
+          return {
+            ...Map<String, dynamic>.from(result),
+            "Result": "false",
+            "ResponseMsg": "Unable to start a secure session. Please try again.",
+          };
+        }
         save("userType", result["type"]);
 
         OneSignal.User.addTags({"user_id": result["UserLogin"]["id"]});
         if (context.mounted) {
-          setfirebaselogin(
+          await setfirebaselogin(
             email: result["UserLogin"]["name"],
             context: context,
           );
@@ -707,19 +729,12 @@ class LoginController extends GetxController implements GetxService {
     }
   }
 
-  Future<void> _saveAccessToken(Map<String, dynamic> result) async {
-    final userLogin = result['UserLogin'];
-    final nestedLogin = userLogin is Map ? userLogin : const {};
-    final rawToken = result['access_token'] ??
-        result['accessToken'] ??
-        result['token'] ??
-        result['jwt'] ??
-        nestedLogin['access_token'] ??
-        nestedLogin['accessToken'] ??
-        nestedLogin['token'] ??
-        nestedLogin['jwt'];
-    final token = rawToken?.toString().trim();
-    if (token == null || token.isEmpty || token == 'null') {
+  Future<bool> _saveAccessToken(Map<String, dynamic> result) async {
+    final saved = await AuthSession.saveTokens(
+      result,
+      requireRefreshToken: true,
+    );
+    if (!saved) {
       AppLogger.warning(
         'Auth',
         'Login succeeded without an API access token',
@@ -728,34 +743,16 @@ class LoginController extends GetxController implements GetxService {
           'available_fields': result.keys.toList(),
         },
       );
-      await getData.remove('accessToken');
-      await getData.remove('accessTokenExpiresAt');
-      return;
+      return false;
     }
-
-    final parsedExpiresIn = int.tryParse(
-      (result['expires_in'] ??
-                  result['expiresIn'] ??
-                  nestedLogin['expires_in'] ??
-                  nestedLogin['expiresIn'])
-              ?.toString() ??
-          '',
-    );
-    final expiresIn = parsedExpiresIn != null && parsedExpiresIn > 0
-        ? parsedExpiresIn
-        : 86400;
-    final normalizedToken = token.toLowerCase().startsWith('bearer ')
-        ? token.substring(7).trim()
-        : token;
-    await getData.write('accessToken', normalizedToken);
-    await getData.write(
-      'accessTokenExpiresAt',
-      DateTime.now().add(Duration(seconds: expiresIn)).millisecondsSinceEpoch,
-    );
     AppLogger.info(
       'Auth',
       'API access token stored',
-      data: {'expires_in_seconds': expiresIn},
+      data: {
+        'expires_in_seconds': result['expires_in'],
+        'refresh_token_present': result['refresh_token'] != null,
+      },
     );
+    return true;
   }
 }

@@ -1,3 +1,5 @@
+import 'package:opendoors/Api/config.dart';
+
 class ReelProperty {
   const ReelProperty({
     this.title,
@@ -152,9 +154,9 @@ class Reel {
       propertyId: json['prop_id']?.toString() ?? '',
       status: int.tryParse(json['reel_status']?.toString() ?? '') ?? 0,
       videoPath: json['video_path']?.toString(),
-      videoUrl: json['video_url']?.toString(),
+      videoUrl: _mediaUrl(json['video_url'] ?? json['video_path']),
       thumbnailPath: json['thumbnail_path']?.toString(),
-      thumbnailUrl: json['thumbnail_url']?.toString(),
+      thumbnailUrl: _mediaUrl(json['thumbnail_url'] ?? json['thumbnail_path']),
       processingError: json['processing_error']?.toString(),
       ownerName: _firstString(json, [
         owner,
@@ -204,6 +206,22 @@ class Reel {
               ? ReelProperty.fromJson(json)
               : null,
     );
+  }
+
+  static String? _mediaUrl(Object? value) {
+    final raw = value?.toString().trim();
+    if (raw == null || raw.isEmpty || raw.toLowerCase() == 'null') {
+      return null;
+    }
+
+    final parsed = Uri.tryParse(raw);
+    if (parsed == null) return null;
+    final base = Uri.parse(Config.imageUrl);
+    final resolved = parsed.hasScheme ? parsed : base.resolveUri(parsed);
+    if (resolved.host == base.host && resolved.scheme == 'http') {
+      return resolved.replace(scheme: 'https').toString();
+    }
+    return resolved.toString();
   }
 
   static Map<String, dynamic>? _nestedMap(

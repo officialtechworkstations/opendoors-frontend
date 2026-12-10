@@ -1,0 +1,38 @@
+OpenDoors: Admin-controlled home search background
+
+Please add or connect an admin setting to upload, replace, publish and remove the background image behind “Find a place that feels like home”. The app already supports reading the image from the home API.
+
+API contract
+
+Endpoint: POST https://admin.opendoorsapp.com/user_api/u_home_data.php
+Field: HomeData.home_hero_image
+Type: string or null
+
+Include the field alongside all existing HomeData fields for both guest and signed-in users. Return either a public HTTPS image URL or a media path relative to https://admin.opendoorsapp.com/.
+
+Example response (retain all other existing response fields):
+
+{
+  "Result": "true",
+  "HomeData": {
+    "home_hero_image": "images/home/hero-20261206-01.webp"
+  }
+}
+
+Required behavior
+
+1. Save the admin’s selected published image and return it in the home response.
+2. Return null or an empty string when the image is removed or no image is configured. The app will show a neutral background and keep search usable.
+3. Return a changed URL whenever the image is replaced, using a new filename or version query parameter, so cached images update correctly. Preserve signed CDN URLs and ensure the image is readable by the app.
+4. The app loads this setting when home opens and on pull-to-refresh. No new app release is needed to change the configured photo. Real-time updates while the user stays on the screen are not implemented.
+
+Acceptance checks
+
+- Publish image A in admin: guest and signed-in users see A.
+- Replace A with a newly versioned image B: refreshing home shows B.
+- Remove the image: refreshing home shows the neutral background.
+- Image loading fails: the neutral background appears and search remains usable.
+
+Status
+
+Frontend support is implemented. Admin upload/publishing and end-to-end validation are still required. Live guest home/settings checks returned HTTP 403 during implementation, so the deployed API response has not been verified. Please confirm the field is available to both guest and authenticated home requests.

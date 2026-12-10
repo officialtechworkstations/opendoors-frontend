@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/model/homedata_info.dart';
 

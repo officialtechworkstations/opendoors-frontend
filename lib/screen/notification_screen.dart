@@ -3,6 +3,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/bookingdetails_controller.dart';
+import 'package:opendoors/controller/booking_controller.dart';
+import 'package:opendoors/controller/enquiry_controller.dart';
 import 'package:opendoors/controller/notification_controller.dart';
 import 'package:opendoors/model/fontfamily_model.dart';
 import 'package:opendoors/model/notification_info.dart';
@@ -23,10 +25,24 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> {
   NotificationController notificationController = Get.find();
   BookingDetailsController bookingDetailsController = Get.find();
+  BookingController hostBookingController = Get.find();
+  EnquiryController enquiryController = Get.find();
   String? _openingNotificationId;
 
   Future<void> _openNotification(NotificationDatum notification) async {
     if (_openingNotificationId != null) return;
+    if (notification.isEnquiryNotification) {
+      await enquiryController.enquiryListApi();
+      if (!mounted) return;
+      Get.toNamed(
+        Routes.enquiryScreen,
+        arguments: {
+          'enquiry_id': notification.enquiryId,
+          'prop_id': notification.propertyId,
+        },
+      );
+      return;
+    }
     if (!notification.isBookingNotification) return;
     final bookingId = notification.resolvedBookingId;
     if (bookingId == null) {
@@ -37,18 +53,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
 
     setState(() => _openingNotificationId = notification.id);
-    await bookingDetailsController.getbookingDetails(bookId: bookingId);
+    final isHostBooking = notification.type?.toLowerCase() == 'booking' &&
+        (notification.title?.toLowerCase().contains('new booking') ?? false);
+    if (isHostBooking) {
+      await hostBookingController.getBookingDetails(bookId: bookingId);
+    } else {
+      await bookingDetailsController.getbookingDetails(bookId: bookingId);
+    }
     if (!mounted) return;
     setState(() => _openingNotificationId = null);
 
-    if (bookingDetailsController.bookDetailsInfo?.bookdetails == null) {
+    if (isHostBooking &&
+        hostBookingController.proDetailsInfo?.bookdetails == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to load this booking.')),
+      );
+      return;
+    }
+    if (!isHostBooking &&
+        bookingDetailsController.bookDetailsInfo?.bookdetails == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to load this booking.')),
       );
       return;
     }
     Get.toNamed(
-      Routes.eReceiptScreen,
+      isHostBooking ? Routes.eReceiptProScreen : Routes.eReceiptScreen,
       arguments: const {"Completed": "Active"},
     );
   }
@@ -164,7 +194,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                 strokeWidth: 2,
                                               ),
                                             )
-                                          : notification.isBookingNotification
+                                          : notification.isNavigable
                                               ? const Icon(Icons.chevron_right)
                                               : null,
                                 ),

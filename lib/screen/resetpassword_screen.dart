@@ -311,11 +311,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             )
                                 .then((value) {
                               if (value == "false") {
-                                if (msgType["otp_auth"] == "No") {
-                                  forgetPasswordBottomSheet();
-                                  turnOffLoading();
-                                } else {
-                                  if (msgType["SMS_TYPE"] == "Msg91") {
+                                if (msgType["SMS_TYPE"] == "Msg91") {
                                     signUpController
                                         .sendOtp(cuntryCode, number.text)
                                         .then((value) {
@@ -387,7 +383,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                         turnOffLoading();
                                       }
                                     });
-                                  }
                                 }
                               } else {
                                 showToastMessage(

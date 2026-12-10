@@ -1,6 +1,5 @@
 // ignore_for_file: prefer_const_constructors, unused_field, prefer_final_fields, prefer_typing_uninitialized_variables, sort_child_properties_last
 import 'package:material_ui/material_ui.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/dashboard_controller.dart';
@@ -179,17 +178,6 @@ class _BottoBarScreenState extends State<BottoBarScreen>
 
                               if (isLogin != null || index <= 2) {
                                 _currentIndex = index;
-                                if (index == 1) {
-                                  LocationPermission permission;
-                                  permission =
-                                      await Geolocator.checkPermission();
-                                  permission =
-                                      await Geolocator.requestPermission();
-                                  if (permission == LocationPermission.denied) {
-                                    lat = 0.0;
-                                    long = 0.0;
-                                  }
-                                }
                               } else {
                                 Get.to(() => LoginScreen());
                               }

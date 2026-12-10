@@ -9,7 +9,7 @@ import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/homepage_controller.dart';
 import 'package:opendoors/model/wallet_info.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class WalletController extends GetxController implements GetxService {
   HomePageController homePageController = Get.find();
@@ -25,6 +25,7 @@ class WalletController extends GetxController implements GetxService {
   String rCode = "";
   String signupcredit = "";
   String refercredit = "";
+  bool referralEnabled = false;
   int tex = 0;
   getWalletReportData() async {
     try {
@@ -56,6 +57,10 @@ class WalletController extends GetxController implements GetxService {
   getReferData() async {
     try {
       isLoading = false;
+      referralEnabled = false;
+      rCode = "";
+      signupcredit = "";
+      refercredit = "";
       update();
       Map map = {
         "uid": getData.read("UserLogin")["id"].toString(),
@@ -68,16 +73,24 @@ class WalletController extends GetxController implements GetxService {
       print(response.body.toString());
       if (response.statusCode == 200) {
         var result = jsonDecode(response.body);
-        rCode = result["code"];
-        signupcredit = result["signupcredit"];
-        refercredit = result["refercredit"];
-        tex = int.parse(result["tax"]);
+        referralEnabled = _asBool(result["referral_enabled"]);
+        rCode = result["code"]?.toString() ?? "";
+        signupcredit = result["signupcredit"]?.toString() ?? "";
+        refercredit = result["refercredit"]?.toString() ?? "";
+        tex = int.tryParse(result["tax"]?.toString() ?? "") ?? 0;
       }
       isLoading = true;
       update();
     } catch (e) {
       print(e.toString());
     }
+  }
+
+  bool _asBool(dynamic value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    return const {'1', 'true', 'yes'}
+        .contains(value?.toString().toLowerCase());
   }
 
   addAmount({String? price}) {

@@ -1,7 +1,10 @@
 import 'dart:developer';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:opendoors/Api/api_http.dart' as http;
+import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/firebase/message.dart';
 
@@ -16,7 +19,7 @@ class ChatServices extends ChangeNotifier {
     return ids.join("_");
   }
 
-  Future<void> sendMessage(
+  Future<String> sendMessage(
       {required String receiverId, required String messeage}) async {
     final String currentUserId = _normalizeId(getData.read("UserLogin")["id"]);
     final String currentUserName =
@@ -49,11 +52,27 @@ class ChatServices extends ChangeNotifier {
           "Check Firestore rules: opendoors_chats/{roomId} must be writable.");
     }
 
-    await _firebaseStorage
+    final messageRef = await _firebaseStorage
         .collection("opendoors_chats")
         .doc(chatRoomId)
         .collection("message")
         .add(newMessage.toMap());
+    try {
+      final response = await http.post(
+        Uri.parse(Config.path + Config.chatNotify),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'chat_id': chatRoomId,
+          'message_id': messageRef.id,
+        }),
+      );
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        log('Chat notification request failed with HTTP ${response.statusCode}.');
+      }
+    } catch (error) {
+      log('Chat notification request failed: $error');
+    }
+    return messageRef.id;
   }
 
   Stream<QuerySnapshot> getMessage(
@@ -66,6 +85,13 @@ class ChatServices extends ChangeNotifier {
         .doc(chatRoomId)
         .collection("message")
         .orderBy("timestamp", descending: true)
+        .snapshots();
+  }
+
+  Stream<QuerySnapshot> getUserChats({required String userId}) {
+    return _firebaseStorage
+        .collection("opendoors_chats")
+        .where("participants", arrayContains: _normalizeId(userId))
         .snapshots();
   }
 
@@ -93,7 +119,7 @@ class ChatServices extends ChangeNotifier {
           .collection("opendoors_chats")
           .doc(chatRoomId)
           .collection("message")
-          .where("senderid", isEqualTo: normalizedReceiverId)
+          .where("reciverId", isEqualTo: currentUserId)
           .where("isRead", isEqualTo: false)
           .get();
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/controller/paystack_controller.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -46,10 +46,28 @@ class _PaystackwebState extends State<Paystackweb> {
       _error = null;
     });
     try {
-      // Always verify the retained reference; a redirect is only a trigger.
-      await Get.find<PaystackController>()
-          .verify(purpose: widget.purpose, reference: widget.reference);
-      if (mounted) Get.back(result: true);
+      final controller = Get.find<PaystackController>();
+      final deadline = DateTime.now().add(const Duration(minutes: 1));
+      Map<String, dynamic> result;
+      do {
+        // Redirects only trigger verification; the server decides payment state.
+        result = await controller.verify(
+          purpose: widget.purpose,
+          reference: widget.reference,
+        );
+        if (result['status'] != 'pending' || DateTime.now().isAfter(deadline)) {
+          break;
+        }
+        await Future<void>.delayed(const Duration(seconds: 4));
+      } while (mounted);
+
+      if (!mounted) return;
+      if (result['status'] == 'success') {
+        Get.back(result: true);
+      } else {
+        setState(() => _error =
+            'Payment is still processing. You can retry verification shortly.');
+      }
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
@@ -84,8 +102,6 @@ class _PaystackwebState extends State<Paystackweb> {
 Future<bool> openPaystackCheckout(
     {required String purpose, String? amount, String? resourceId}) async {
   final controller = Get.find<PaystackController>();
-  if (controller.checkoutActive) return false;
-  controller.checkoutActive = true;
   try {
     final pending = controller.pendingReference(purpose);
     if (pending != null) {
@@ -117,7 +133,5 @@ Future<bool> openPaystackCheckout(
   } catch (error) {
     Get.snackbar('Payment', error.toString());
     return false;
-  } finally {
-    controller.checkoutActive = false;
   }
 }

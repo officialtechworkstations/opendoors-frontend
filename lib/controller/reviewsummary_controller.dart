@@ -1,12 +1,13 @@
 // ignore_for_file: unused_local_variable, avoid_print, prefer_interpolation_to_compose_strings
 
 import 'dart:convert';
+import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/model/payment_info.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class ReviewSummaryController extends GetxController implements GetxService {
   TextEditingController note = TextEditingController();
@@ -30,20 +31,67 @@ class ReviewSummaryController extends GetxController implements GetxService {
     getpaymentgatewayList();
   }
 
-  // Host deduction: 10% of accommodation only, never a guest surcharge.
-  // The backend must enforce this at settlement; fees are excluded.
+  var commissionRate = [
+    {
+      "amount": "2.50",
+      "type": "percentage",
+      "max_amount": "0.00",
+      "range_from": "0.00",
+      "range_to": "400000.00"
+    },
+    {
+      "amount": "1.00",
+      "type": "percentage",
+      "max_amount": "0.00",
+      "range_from": "400001.00",
+      "range_to": "1000000.00"
+    },
+    {
+      "amount": "0.50",
+      "type": "percentage",
+      "max_amount": "0.00",
+      "range_from":
+          "1000001.00", // Fixed: was 1000000.00, overlapped with previous range
+      "range_to": "100000000.00"
+    }
+  ];
+
+// ======================================
   double getOrderCommissionRate(double amount) => 10;
 
   double calculateTheOrderCommission(double amount) {
     final rate = getOrderCommissionRate(amount);
 
-    // Apply the requested flat 10% rate.
+    // Convert percentage to decimal (2.50% = 0.025)
     final commissionAmount = (rate / 100) * amount;
     return commissionAmount;
   }
 
-  Future<void> getCommisionData() async {
-    update();
+  getCommisionData() async {
+    // isLodding = true;
+    // update();
+
+    try {
+      Uri uri = Uri.parse(Config.path + Config.commissionApi);
+      var response =
+          await http.post(uri, body: jsonEncode({"user_type": "user"}));
+
+      log(response.body.toString());
+
+      if (response.statusCode == 200) {
+        var result = jsonDecode(response.body);
+        final checkResult = result["Result"];
+        final commisionrate = result["commisionRate"];
+
+        if (checkResult == true) {
+          commissionRate = commisionrate;
+        }
+        // isLodding = false;
+        update();
+      }
+    } catch (e) {
+      print(e.toString());
+    }
   }
 
   // ======================================

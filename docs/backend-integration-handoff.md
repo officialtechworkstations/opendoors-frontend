@@ -244,4 +244,32 @@ Acceptance checks:
 - Test app-open, background and terminated states, sound permission/mute behavior, token refresh, logout and multi-device behavior on real iOS/Android devices.
 - Free host can own three non-deleted listings across active/inactive/unpublished statuses; the fourth is rejected server-side. Deleting one frees exactly one slot, including under concurrent requests.
 
-Local app verification to date: 38 Flutter tests passed; the iOS app was built and its onboarding screen rendered on the iPhone 17 Pro Max simulator. These checks do not establish production payment fulfillment, push delivery or credential revocation.
+Local app verification to date: 45 Flutter tests passed, including the new home-image contract tests. An earlier iOS build was verified rendering onboarding on the iPhone 17 Pro Max simulator; the new admin image has not been verified end to end against the server. These checks do not establish production payment fulfillment, push delivery or credential revocation.
+
+## 8. Admin-controlled home search background
+
+The home search hero (“Find a place that feels like home”) now reads an optional `HomeData.home_hero_image` string from `POST /user_api/u_home_data.php`. This is a newly supported app contract; the current live response could not be verified because guest home/settings requests returned HTTP 403 during this change. No existing admin banner field was identified in the app model, and no backend/admin source is present in this checkout.
+
+Backend/admin work required:
+
+- Add or connect an admin control to upload, replace and remove the home search background image, and persist the selected published image.
+- Include `home_hero_image` alongside the existing `HomeData` fields for guest and authenticated home requests. Return either an absolute public HTTPS image URL or a media path relative to `https://admin.opendoorsapp.com/`.
+- Return `null` or an empty string when no background is configured. The app displays a neutral background and keeps the search form usable; it does not substitute a bundled photo or a listing image.
+- Return a new URL when replacing an image, using a new filename or version query parameter, so image caches do not retain the old photo. Keep signed CDN URLs intact and make the image readable by the app.
+
+Example field in the existing response envelope:
+
+```json
+{
+  "Result": "true",
+  "HomeData": {
+    "home_hero_image": "images/home/hero-20261206-01.webp"
+  }
+}
+```
+
+The response above illustrates the new field; retain all existing home response fields. The app refreshes home data on home entry and pull-to-refresh, and the refresh indicator now awaits the API requests. This is not real-time image pushing while the user remains on the same screen.
+
+Acceptance: an admin publishes image A; guest and signed-in users see A. Admin replaces it with a newly versioned image B; refreshing home shows B without a new app release. Removing the image or an image-load failure shows the neutral background while search remains usable. Admin upload/publishing and end-to-end validation remain backend work; this frontend change does not implement the portal itself.
+
+Frontend validation for this contract: all 45 Flutter tests passed; targeted analysis reported zero errors and only the existing `WillPopScope` deprecation notices.

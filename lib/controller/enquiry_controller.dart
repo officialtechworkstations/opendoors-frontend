@@ -8,7 +8,7 @@ import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/listofproperti_controller.dart';
 import 'package:opendoors/model/add%20property%20model/enquiry_info.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class EnquiryController extends GetxController implements GetxService {
   EnquiryInfo? enquiryInfo;

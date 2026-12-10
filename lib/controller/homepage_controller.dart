@@ -19,7 +19,7 @@ import 'package:opendoors/model/propetydetails_Info.dart';
 // import 'package:opendoors/model/routes_helper.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/app_logger.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 import '../screen/home_screen.dart';
 

@@ -80,6 +80,21 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
         ),
       ),
       body: GetBuilder<WalletController>(builder: (context) {
+        if (!walletController.referralEnabled) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                'Referrals are currently unavailable.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: FontFamily.gilroyMedium,
+                  color: notifire.getwhiteblackcolor,
+                ),
+              ),
+            ),
+          );
+        }
         return SingleChildScrollView(
           physics: BouncingScrollPhysics(),
           child: SizedBox(
@@ -99,7 +114,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                   height: 20,
                 ),
                 Text(
-                  "Earn NGN3500 for each friend you refer",
+                  "Referral reward: ${walletController.refercredit}",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 20,
@@ -152,7 +167,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                             width: 15,
                           ),
                           Text(
-                            "Friend gets N2000 off their first booking",
+                            "Friend referral credit: ${walletController.signupcredit}",
                             textAlign: TextAlign.start,
                             style: TextStyle(
                               fontFamily: FontFamily.gilroyMedium,
@@ -177,7 +192,7 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
                             width: 15,
                           ),
                           Text(
-                            "You get N1500 in your wallet once they join",
+                            "Your reward is credited after their first paid stay is checked out.",
                             textAlign: TextAlign.start,
                             style: TextStyle(
                               fontFamily: FontFamily.gilroyMedium,
@@ -275,6 +290,10 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
       await walletController.getReferData();
     }
     if (!mounted) return;
+    if (!walletController.referralEnabled) {
+      showToastMessage('Referrals are currently unavailable.');
+      return;
+    }
     if (walletController.rCode.trim().isEmpty) {
       showToastMessage('Your referral code is unavailable. Please try again.');
       return;
@@ -284,7 +303,6 @@ class _ReferFriendScreenState extends State<ReferFriendScreen> {
     final box = context.findRenderObject() as RenderBox?;
     await Share.share(
       'Join OpenDoors with my referral code ${walletController.rCode}. '
-      'Get N2000 off your first booking.\n'
       'https://play.google.com/store/apps/details?id=${packageInfo!.packageName}',
       subject: 'OpenDoors referral',
       sharePositionOrigin:

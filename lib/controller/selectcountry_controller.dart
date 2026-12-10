@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/model/country_info.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:opendoors/utils/app_logger.dart';
 
 class SelectCountryController extends GetxController implements GetxService {

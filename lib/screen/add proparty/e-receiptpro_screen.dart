@@ -88,7 +88,11 @@ class _EReceiptProScreenState extends State<EReceiptProScreen> {
                         children: [
                           bookingController.proDetailsInfo?.bookdetails!
                                       .bookStatus ==
-                                  "Booked"
+                                  "Booked" &&
+                              bookingController.proDetailsInfo?.bookdetails!
+                                      .paymentStatus
+                                      ?.toLowerCase() !=
+                                  "paid"
                               ? InkWell(
                                   onTap: () {
                                     ticketCancell(
@@ -117,7 +121,11 @@ class _EReceiptProScreenState extends State<EReceiptProScreen> {
                                 )
                               : bookingController.proDetailsInfo?.bookdetails!
                                           .bookStatus ==
-                                      "Confirmed"
+                                      "Confirmed" &&
+                                  bookingController.proDetailsInfo
+                                          ?.bookdetails!.paymentStatus
+                                          ?.toLowerCase() !=
+                                      "paid"
                                   ? InkWell(
                                       onTap: () {
                                         ticketCancell(

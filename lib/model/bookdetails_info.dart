@@ -66,6 +66,7 @@ class Bookdetails {
   String? mobile;
   String? ccode;
   String? country;
+  String? paymentStatus;
 
   Bookdetails({
     this.bookId,
@@ -101,6 +102,7 @@ class Bookdetails {
     this.mobile,
     this.ccode,
     this.country,
+    this.paymentStatus,
   });
 
   factory Bookdetails.fromJson(Map<String, dynamic> json) => Bookdetails(
@@ -137,6 +139,7 @@ class Bookdetails {
     mobile: json["mobile"],
     ccode: json["ccode"],
     country: json["country"],
+    paymentStatus: json["payment_status"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -173,5 +176,6 @@ class Bookdetails {
     "mobile": mobile,
     "ccode": ccode,
     "country": country,
+    "payment_status": paymentStatus,
   };
 }

@@ -7,7 +7,7 @@ import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/model/add%20property%20model/extralist_info.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class ExtraImageController extends GetxController implements GetxService {
   ExtraListInfo? extraListInfo;

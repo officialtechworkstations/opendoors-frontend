@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_const_constructors, prefer_typing_uninitialized_variables, sort_child_properties_last, prefer_const_literals_to_create_immutables, unnecessary_brace_in_string_interps, unnecessary_string_interpolations, unused_local_variable, no_leading_underscores_for_local_identifiers, avoid_print, prefer_interpolation_to_compose_strings, unrelated_type_equality_checks, use_build_context_synchronously
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
@@ -16,6 +17,9 @@ import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/controller/homepage_controller.dart';
 import 'package:opendoors/controller/dashboard_controller.dart';
+import 'package:opendoors/controller/booking_controller.dart';
+import 'package:opendoors/controller/bookingdetails_controller.dart';
+import 'package:opendoors/controller/enquiry_controller.dart';
 import 'package:opendoors/controller/property_filter_controller.dart';
 import 'package:opendoors/controller/search_controller.dart';
 import 'package:opendoors/controller/signup_controller.dart';
@@ -27,7 +31,7 @@ import 'package:opendoors/screen/favorite_screen.dart';
 import 'package:opendoors/utils/Colors.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
 import 'package:opendoors/utils/Dark_lightmode.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:opendoors/utils/formaters.dart';
 import 'package:opendoors/utils/lagos_locations.dart';
 import 'package:provider/provider.dart';
@@ -363,19 +367,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         body: RefreshIndicator(
           color: Darkblue,
-          onRefresh: () {
-            return Future.delayed(
-              Duration(seconds: 2),
-              () {
-                homePageController.getHomeDataApi(
-                  countryId: getData.read("countryId"),
-                );
-                homePageController.getCatWiseData(
-                  cId: "0",
-                  countryId: getData.read("countryId"),
-                );
-              },
-            );
+          onRefresh: () async {
+            await Future.wait([
+              homePageController.getHomeDataApi(
+                countryId: getData.read("countryId"),
+              ),
+              homePageController.getCatWiseData(
+                cId: "0",
+                countryId: getData.read("countryId"),
+              ),
+            ]);
           },
           child: GetBuilder<HomePageController>(builder: (homePageController) {
             return SingleChildScrollView(
@@ -924,62 +925,76 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _homeSearchHero() {
+    final imageUrl =
+        homePageController.homeDatatInfo?.homeData?.homeHeroImageUrl;
     return Container(
       height: 265,
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(10, 4, 10, 0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        image: const DecorationImage(
-          image: AssetImage("assets/images/OpenDoor Picture 1.png"),
-          fit: BoxFit.cover,
-        ),
+        color: const Color(0xFF39434B),
       ),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.transparent, Color(0xB3000000)],
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Find a place that feels like home",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 23,
-                fontFamily: FontFamily.gilroyBold,
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (imageUrl != null)
+            Image.network(
+              imageUrl,
+              key: ValueKey(imageUrl),
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Color(0xB3000000)],
               ),
             ),
-            const SizedBox(height: 14),
-            Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: _showHomeSearchForm,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  child: Row(
-                    children: [
-                      Icon(Icons.search_rounded, color: Darkblue),
-                      const SizedBox(width: 10),
-                      const Expanded(child: Text("Where do you want to stay?")),
-                      Icon(Icons.tune_rounded, color: Darkblue),
-                    ],
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  "Find a place that feels like home",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 23,
+                    fontFamily: FontFamily.gilroyBold,
                   ),
                 ),
-              ),
+                const SizedBox(height: 14),
+                Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: _showHomeSearchForm,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 15),
+                      child: Row(
+                        children: [
+                          Icon(Icons.search_rounded, color: Darkblue),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                              child: Text("Where do you want to stay?")),
+                          Icon(Icons.arrow_forward_rounded, color: Darkblue),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1862,28 +1877,22 @@ Future<void> initializeNotifications() async {
 
 Future<void> onDidReceiveNotificationResponse(
     NotificationResponse response) async {
-  // Handle the notification response. You can access the payload via response.payload.
-  String? payload = response.payload;
+  final payload = response.payload;
   if (payload != null) {
-    Map data = jsonDecode(payload);
-    Get.to(ChatPage(
-      proPic: data["propic"],
-      resiverUserId: data["id"],
-      resiverUseremail: data["name"],
-    ));
+    final data = jsonDecode(payload);
+    if (data is Map<String, dynamic>) {
+      await routeNotificationData(data);
+    }
   }
-  // Implement your logic based on the notification response here.
 }
 
 Future<void> onDidReceiveLocalNotification(
     int id, String? title, String? body, String? payload) async {
   if (payload != null) {
-    Map data = jsonDecode(payload);
-    Get.to(ChatPage(
-      proPic: data["propic"],
-      resiverUserId: data["id"],
-      resiverUseremail: data["name"],
-    ));
+    final data = jsonDecode(payload);
+    if (data is Map<String, dynamic>) {
+      await routeNotificationData(data);
+    }
   }
 }
 
@@ -1902,15 +1911,57 @@ void handleFCMNavigation() async {
 }
 
 void navigateToChat(RemoteMessage message) {
-  final data = message.data;
+  unawaited(routeNotificationData(
+    message.data,
+    title: message.notification?.title,
+  ));
+}
 
-  // Ensure required keys exist
-  if (data.containsKey("id") && data.containsKey("name")) {
-    Get.to(() => ChatPage(
-          proPic: data["propic"]?.toString() ?? "null",
-          resiverUserId: data["id"].toString(),
-          resiverUseremail: data["name"].toString(),
-        ));
+Future<void> routeNotificationData(
+  Map<String, dynamic> data, {
+  String? title,
+}) async {
+  final type = data['type']?.toString().toLowerCase();
+  if (type == 'chat' ||
+      (type == null &&
+          (data.containsKey('sender_uid') || data.containsKey('id')))) {
+    final userId = (data['sender_uid'] ?? data['id'])?.toString();
+    if (userId == null || userId.isEmpty) return;
+    Get.to(ChatPage(
+      proPic: data['propic']?.toString() ?? 'null',
+      resiverUserId: userId,
+      resiverUseremail: data['name']?.toString() ?? 'Chat',
+    ));
+    return;
+  }
+  if (type == 'booking' || type == 'booking_payment_failed') {
+    final bookingId = data['booking_id']?.toString();
+    if (bookingId == null || bookingId.isEmpty) return;
+    final isHostBooking = type == 'booking' &&
+        (title?.toLowerCase().contains('new booking') ?? false);
+    if (isHostBooking) {
+      final controller = Get.find<BookingController>();
+      await controller.getBookingDetails(bookId: bookingId);
+      if (controller.proDetailsInfo?.bookdetails != null) {
+        Get.toNamed(Routes.eReceiptProScreen,
+            arguments: const {'Completed': 'Active'});
+      }
+    } else {
+      final controller = Get.find<BookingDetailsController>();
+      await controller.getbookingDetails(bookId: bookingId);
+      if (controller.bookDetailsInfo?.bookdetails != null) {
+        Get.toNamed(Routes.eReceiptScreen,
+            arguments: const {'Completed': 'Active'});
+      }
+    }
+    return;
+  }
+  if (type == 'enquiry') {
+    await Get.find<EnquiryController>().enquiryListApi();
+    Get.toNamed(Routes.enquiryScreen, arguments: {
+      'enquiry_id': data['enquiry_id']?.toString(),
+      'prop_id': data['prop_id']?.toString(),
+    });
   }
 }
 

@@ -25,18 +25,18 @@ void main() {
     expect(result['reference'], 'OD-123');
   });
 
-  test('wallet amounts stay in naira decimal strings', () async {
+  test('wallet amounts are whole naira strings', () async {
     final service = PaymentService(
         token: 'test-session',
         client: MockClient((request) async {
           expect(jsonDecode(request.body),
-              {'purpose': 'wallet', 'amount': '500.00'});
+              {'purpose': 'wallet', 'amount': '500'});
           return http.Response('{"success":true}', 200);
         }));
-    await service.initialize(purpose: 'wallet', amount: '500.00');
+    await service.initialize(purpose: 'wallet', amount: '500');
   });
 
-  test('invalid amounts and booking checkout never send a charge request',
+  test('invalid amounts and booking IDs never send a charge request',
       () async {
     final service = PaymentService(
         token: 'test-session',
@@ -47,11 +47,23 @@ void main() {
       await expectLater(service.initialize(purpose: 'wallet', amount: amount),
           throwsA(isA<PaymentException>()));
     }
-    await expectLater(service.initialize(purpose: 'booking', amount: '500'),
+    await expectLater(
+        service.initialize(purpose: 'booking', resourceId: '0'),
         throwsA(isA<PaymentException>()));
   });
 
-  test('verification uses server reference and rejects pending payment',
+  test('booking initialization sends only its resource ID', () async {
+    final service = PaymentService(
+        token: 'test-session',
+        client: MockClient((request) async {
+          expect(jsonDecode(request.body),
+              {'purpose': 'booking', 'resource_id': 9208});
+          return http.Response('{"success":true}', 200);
+        }));
+    await service.initialize(purpose: 'booking', resourceId: '9208');
+  });
+
+  test('verification returns pending state without marking payment complete',
       () async {
     final service = PaymentService(
         token: 'test-session',
@@ -61,8 +73,7 @@ void main() {
           expect(jsonDecode(request.body), {'reference': 'OD-PENDING'});
           return http.Response('{"success":true,"status":"pending"}', 200);
         }));
-    await expectLater(
-        service.verify('OD-PENDING'), throwsA(isA<PaymentException>()));
+    expect((await service.verify('OD-PENDING'))['status'], 'pending');
   });
 
   test('server errors are parsed even on non-2xx responses', () async {

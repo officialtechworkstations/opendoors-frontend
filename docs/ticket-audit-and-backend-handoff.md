@@ -16,7 +16,7 @@ For a focused packet to send backend, see [Backend integration handoff](backend-
 | Remove City/Country | Duplicate input remained | Removed; existing backend payload still receives the selected address in `ccount`. Country selector remains per later ticket. |
 | Failed publication becomes draft | Form lost on re-entry | Added per-user local draft saved before publication, restored on add-property entry, removed after successful media completion. Keeps photos and returned property ID for upload retries. This is a device-local recovery draft, not a server-side draft listing. |
 | Guests view reels / nearby | Already allowed | Bottom navigation permits guest access to both; read endpoints and device location permissions still need live QA. |
-| Home background photo and bottom search / small form | Already implemented | Existing photo hero with search at its bottom opens the location, rooms, amenities and house-type form. No supplied full-screen design reference. |
+| Home background photo and bottom search / small form | Already implemented | Search at the bottom of the hero opens the location, rooms, amenities and house-type form. The bundled background photo has been removed; the app now reads optional `HomeData.home_hero_image` and uses a neutral fallback. Admin upload/publishing and live API validation remain backend work; see section 8 of the backend handoff. |
 | Subscription new UI | Existing plan UI present | **Complete — confirmed by the user.** No further design reference needed. |
 | Country displays Nigeria instead of +234 | Already implemented | Country dropdown translates 234/+234 display to Nigeria. |
 | Listing/search fixed Lagos locations | Shared list already implemented | All parent and child options from the request are present. Listing field now validates against those options. Search sends the selected area's first component as keyword so parent searches can match child addresses; backend must support contains/hierarchy matching. |
@@ -124,6 +124,8 @@ The repository source contains no service-account private key in the reviewed ac
 - Supply test-mode user/package, wallet amount, sample booking/property/dates and expected quote, test conversation, and recipient device. Do not put credentials or full tokens in this report.
 
 ## Validation
+
+Admin-controlled home background update: all **45 tests passed**; targeted analysis reported **zero errors**, with existing `WillPopScope` deprecation notices. Live admin/API verification is pending because the guest endpoint checks returned HTTP 403.
 
 Product-feedback verification: all **38 tests passed**, including checkout-exclusive nights, month/year boundaries, leap day, incomplete stays, and controller date resets. Targeted analysis reported **zero errors**, with two existing SDK deprecation notices and one existing unused-method warning. The changed files passed `git diff --check`. No iOS dependency or native build configuration changed in this feedback pass.
 

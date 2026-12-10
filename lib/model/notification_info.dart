@@ -52,6 +52,8 @@ class NotificationDatum {
   String? description;
   String? type;
   String? bookingId;
+  String? propertyId;
+  String? enquiryId;
 
   NotificationDatum({
     this.id,
@@ -61,13 +63,25 @@ class NotificationDatum {
     this.description,
     this.type,
     this.bookingId,
+    this.propertyId,
+    this.enquiryId,
   });
 
   bool get isBookingNotification {
     final normalizedType = type?.trim().toLowerCase();
-    final normalizedTitle = title?.trim().toLowerCase() ?? '';
-    return normalizedType == 'booking' || normalizedTitle.contains('booking');
+    return normalizedType == 'booking' ||
+        normalizedType == 'booking_payment_failed' ||
+        (normalizedType == null &&
+            (title?.toLowerCase().contains('booking') ?? false) &&
+            resolvedBookingId != null);
   }
+
+  bool get isEnquiryNotification => type?.trim().toLowerCase() == 'enquiry';
+
+  bool get isNavigable =>
+      isBookingNotification ||
+      isEnquiryNotification ||
+      resolvedBookingId != null;
 
   String? get resolvedBookingId {
     final explicitId = bookingId?.trim();
@@ -87,6 +101,8 @@ class NotificationDatum {
         description: json["description"],
         type: (json["type"] ?? json["notification_type"])?.toString(),
         bookingId: (json["booking_id"] ?? json["book_id"])?.toString(),
+        propertyId: (json["prop_id"] ?? json["property_id"])?.toString(),
+        enquiryId: json["enquiry_id"]?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -97,5 +113,7 @@ class NotificationDatum {
         "description": description,
         "type": type,
         "booking_id": bookingId,
+        "prop_id": propertyId,
+        "enquiry_id": enquiryId,
       };
 }

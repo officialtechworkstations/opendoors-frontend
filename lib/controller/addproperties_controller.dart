@@ -3,7 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
@@ -11,9 +11,10 @@ import 'package:opendoors/Api/reels_api_service.dart';
 import 'package:opendoors/controller/listofproperti_controller.dart';
 import 'package:opendoors/controller/homepage_controller.dart';
 import 'package:opendoors/utils/Custom_widget.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:video_compress/video_compress.dart';
 import 'package:opendoors/utils/app_logger.dart';
+import 'package:opendoors/utils/host_listing_guard.dart';
 
 class AddPropertiesController extends GetxController implements GetxService {
   ListOfPropertiController listOfPropertiController = Get.find();
@@ -291,15 +292,12 @@ class AddPropertiesController extends GetxController implements GetxService {
     base64Image = base64Images.isEmpty ? '' : base64Images.first;
     createdPropertyId = draft['createdPropertyId'];
     final video = draft['reelVideo']?.toString();
-    if (video != null && !await File(video).exists()) {
-      showToastMessage(
-          'Please reselect the reel; its temporary file is no longer available.');
-    }
     if (video != null && await File(video).exists()) {
       reelVideoPath = video;
       final thumbnail = draft['reelThumbnail']?.toString();
-      if (thumbnail != null && await File(thumbnail).exists())
+      if (thumbnail != null && await File(thumbnail).exists()) {
         reelThumbnailPath = thumbnail;
+      }
     }
     update();
     return true;
@@ -348,8 +346,14 @@ class AddPropertiesController extends GetxController implements GetxService {
         uri,
         body: jsonEncode(map),
       );
+      final decodedResponse = jsonDecode(response.body);
+      if (decodedResponse is Map &&
+          decodedResponse['error_code'] == 'LISTING_LIMIT_REACHED') {
+        await HostListingGuard.showListingLimitReached();
+        return;
+      }
       if (response.statusCode == 200) {
-        var result = jsonDecode(response.body);
+        final result = Map<String, dynamic>.from(decodedResponse as Map);
         AppLogger.info('PropertyUpload', 'Create response received', data: {
           'status': response.statusCode,
           'result': result['Result'],
@@ -394,9 +398,12 @@ class AddPropertiesController extends GetxController implements GetxService {
       }
     }
     if (createdPropertyId != null) {
-      // Persist any changes made while recovering a partially published listing.
-      propId = createdPropertyId!;
-      await editPropertyApi(completingDraft: true);
+      setBusy(true);
+      try {
+        await _uploadMediaAndFinish(propertyId: createdPropertyId!);
+      } finally {
+        setBusy(false);
+      }
       return;
     }
     await addPropertyApi();
@@ -473,7 +480,7 @@ class AddPropertiesController extends GetxController implements GetxService {
         reelThumbnailPath = null;
         if (!isEdit) await saveDraft();
       }
-      await _uploadAdditionalImages(propertyId, isEdit: isEdit);
+      await _uploadAdditionalImages(propertyId);
       await listOfPropertiController.getPropertiList();
       if (Get.isRegistered<HomePageController>()) {
         await Get.find<HomePageController>().getHomeDataApi();
@@ -510,8 +517,7 @@ class AddPropertiesController extends GetxController implements GetxService {
     }
   }
 
-  Future<void> _uploadAdditionalImages(String propertyId,
-      {bool isEdit = false}) async {
+  Future<void> _uploadAdditionalImages(String propertyId) async {
     while (base64Images.length > 1) {
       final image = base64Images[1];
       final response = await http.post(
@@ -532,7 +538,7 @@ class AddPropertiesController extends GetxController implements GetxService {
       }
       base64Images.removeAt(1);
       imagePaths.removeAt(1);
-      if (!isEdit) await saveDraft();
+      await saveDraft();
     }
   }
 
@@ -555,7 +561,7 @@ class AddPropertiesController extends GetxController implements GetxService {
     setBusy(false);
   }
 
-  editPropertyApi({bool completingDraft = false}) async {
+  editPropertyApi() async {
     if (!await _resolvePropertyCoordinates(editing: true)) return;
     if (reelVideoPath != null && reelThumbnailPath == null) {
       setBusy(true);
@@ -611,8 +617,14 @@ class AddPropertiesController extends GetxController implements GetxService {
         uri,
         body: jsonEncode(map),
       );
+      final decodedResponse = jsonDecode(response.body);
+      if (decodedResponse is Map &&
+          decodedResponse['error_code'] == 'LISTING_LIMIT_REACHED') {
+        await HostListingGuard.showListingLimitReached();
+        return;
+      }
       if (response.statusCode == 200) {
-        var result = jsonDecode(response.body);
+        final result = Map<String, dynamic>.from(decodedResponse as Map);
         AppLogger.info('PropertyUpload', 'Update response received', data: {
           'status': response.statusCode,
           'result': result['Result'],
@@ -620,8 +632,7 @@ class AddPropertiesController extends GetxController implements GetxService {
           'property_id': propId,
         });
         if (result["Result"] == "true") {
-          await _uploadMediaAndFinish(
-              propertyId: propId, isEdit: !completingDraft);
+          await _uploadMediaAndFinish(propertyId: propId, isEdit: true);
         } else {
           showToastMessage(result["ResponseMsg"]);
         }

@@ -442,7 +442,13 @@ class _MyBookingScreenState extends State<MyBookingScreen>
                                                     .statusWiseBookInfo
                                                     ?.statuswise![index]
                                                     .bookStatus ==
-                                                "Booked"
+                                                "Booked" &&
+                                            myBookingController
+                                                    .statusWiseBookInfo
+                                                    ?.statuswise![index]
+                                                    .paymentStatus
+                                                    ?.toLowerCase() !=
+                                                "paid"
                                             ? Expanded(
                                                 child: InkWell(
                                                   onTap: () {

@@ -9,7 +9,7 @@ import 'package:opendoors/model/add%20property%20model/dashboard_info.dart';
 import 'package:opendoors/model/add%20property%20model/facility_info.dart';
 import 'package:opendoors/model/add%20property%20model/protype_info.dart';
 import 'package:opendoors/model/add%20property%20model/subdetails_info.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class DashBoardController extends GetxController implements GetxService {
   DashBoardInfo? dashBoardInfo;

@@ -669,7 +669,10 @@ class _OtpScreenState extends State<OtpScreen> {
                               loginController.setForgetPasswordApi(
                                 ccode: countryCode,
                                 mobile: phoneNumber,
-                                // email: email
+                                challengeId:
+                                    Get.arguments["challenge_id"]?.toString() ??
+                                        "",
+                                otp: code.trim(),
                               );
                             } else {
                               showToastMessage(

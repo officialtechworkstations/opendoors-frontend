@@ -34,6 +34,7 @@ class _MapScreenState extends State<MapScreen> {
       DraggableScrollableController();
   GoogleMapController? _mapController;
   ScrollController? _listController;
+  Future<void>? _centerRequest;
   Position? _userPosition;
   List<Property> _properties = [];
   String? _locationError;
@@ -201,27 +202,40 @@ class _MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
-  Future<void> _centerOnUser() async {
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      if (mounted) {
-        setState(() => _locationError =
-            'Turn on location services to see nearby properties.');
-      }
-      return;
-    }
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (permission != LocationPermission.always &&
-        permission != LocationPermission.whileInUse) {
-      if (mounted) {
-        setState(() =>
-            _locationError = 'Allow location access to see nearby properties.');
-      }
-      return;
-    }
+  Future<void> _centerOnUser() {
+    final activeRequest = _centerRequest;
+    if (activeRequest != null) return activeRequest;
+
+    final request = _loadUserLocation();
+    _centerRequest = request;
+    return request.whenComplete(() {
+      if (identical(_centerRequest, request)) _centerRequest = null;
+    });
+  }
+
+  Future<void> _loadUserLocation() async {
     try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        if (mounted) {
+          setState(() => _locationError =
+              'Turn on location services to see nearby properties.');
+        }
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.always &&
+          permission != LocationPermission.whileInUse) {
+        if (mounted) {
+          setState(() => _locationError =
+              'Allow location access to see nearby properties.');
+        }
+        return;
+      }
+
       final position = await Geolocator.getCurrentPosition()
           .timeout(const Duration(seconds: 15));
       if (!mounted) return;
@@ -235,7 +249,8 @@ class _MapScreenState extends State<MapScreen> {
         _mapZoom,
       ));
       await _fetchNearbyProperties(position);
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Map location request failed: $error');
       if (mounted) {
         setState(() =>
             _locationError = 'Could not get your location. Please try again.');

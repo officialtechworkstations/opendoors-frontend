@@ -1,6 +1,12 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:opendoors/Api/api_http.dart' as http;
+import 'package:opendoors/Api/auth_session.dart';
+import 'package:opendoors/Api/config.dart';
+import 'package:opendoors/Api/data_store.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opendoors/utils/app_logger.dart';
@@ -47,6 +53,41 @@ class AuthService extends ChangeNotifier {
     required String uid,
     required String proPicPath,
   }) async {
+    final apiToken = AuthSession.accessToken;
+    if (apiToken == null) {
+      throw const AuthSessionException(
+          'Sign in is required before connecting chat.');
+    }
+
+    final firebaseTokenResponse = await http.post(
+      Uri.parse(Config.path + Config.firebaseToken),
+      headers: const {'Content-Type': 'application/json'},
+      body: jsonEncode({}),
+    );
+    if (firebaseTokenResponse.statusCode != 200) {
+      throw AuthSessionException(
+        'Unable to authenticate chat (HTTP ${firebaseTokenResponse.statusCode}).',
+      );
+    }
+    final tokenData =
+        jsonDecode(firebaseTokenResponse.body) as Map<String, dynamic>;
+    final customToken = tokenData['firebase_token']?.toString();
+    if (customToken == null || customToken.isEmpty) {
+      throw const AuthSessionException(
+          'The chat authentication response did not include a Firebase token.');
+    }
+    if (tokenData['firebase_uid']?.toString() != uid.toString()) {
+      throw const AuthSessionException(
+          'The Firebase identity does not match the backend account.');
+    }
+    await FirebaseAuth.instance.signInWithCustomToken(customToken);
+
+    final currentUserId = getData.read('UserLogin')?['id']?.toString();
+    if (currentUserId == null || currentUserId != uid.toString()) {
+      throw const AuthSessionException(
+          'The chat identity does not match the signed-in account.');
+    }
+
     final token = await _getPushToken();
     final profile = <String, dynamic>{
       "uid": uid,

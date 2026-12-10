@@ -3,13 +3,13 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/model/homesearchmodel.dart';
 import 'package:opendoors/model/search_info.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 
 class SearchPropertyController extends GetxController implements GetxService {
   int _requestVersion = 0;
@@ -48,8 +48,7 @@ class SearchPropertyController extends GetxController implements GetxService {
       String? propertyTypeName}) async {
     final requestVersion = ++_requestVersion;
     hasExecutedSearch = true;
-    final location = search.text.trim();
-    activeLocation = location;
+    activeLocation = search.text.trim();
     activeRooms = rooms;
     activeMinPrice = minPrice;
     activeMaxPrice = maxPrice;
@@ -64,7 +63,7 @@ class SearchPropertyController extends GetxController implements GetxService {
       // getData.read('selected_budget');
 
       Map map = {
-        "keyword": location.split(',').first.trim(),
+        "keyword": search.text.trim(),
         "uid": getData.read("UserLogin")?["id"]?.toString() ?? "0",
         "country_id": countryId ?? getData.read('countryId')?.toString() ?? '1',
         "facility": facility ?? [],
@@ -102,7 +101,7 @@ class SearchPropertyController extends GetxController implements GetxService {
         final serverResults = homesearchData?.searchPropety ?? [];
         final filteredResults = await _applyAllFilters(
           serverResults,
-          keyword: location,
+          keyword: search.text.trim(),
           propertyTypeId: propertyTypeId,
           rooms: rooms,
           minPrice: minPrice,

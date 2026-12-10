@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:developer';
+
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +28,7 @@ class _ChatListState extends State<ChatList> {
   // ── Search state ─────────────────────────────────────────────────────────────
   // Keyed by uid → physically impossible to get duplicates.
   final Map<String, Map<String, dynamic>> _chatItemsMap = {};
+  final Map<String, Future<DocumentSnapshot>> _userProfiles = {};
   List<Map<String, dynamic>> _searchResults = [];
 
   final ChatServices _chatServices = ChatServices();
@@ -170,76 +171,108 @@ class _ChatListState extends State<ChatList> {
     );
   }
 
-  // ── Outer stream: all registered users ───────────────────────────────────────
-
   Widget _buildBackgroundStreamer(String currentUserId) {
     return StreamBuilder<QuerySnapshot>(
-      stream:
-          FirebaseFirestore.instance.collection('opendoors_users').snapshots(),
+      stream: _chatServices.getUserChats(userId: currentUserId),
       builder: (context, snapshot) {
         if (!snapshot.hasData) return const SizedBox.shrink();
         final docs = snapshot.data!.docs;
+        final participants = <String>{};
+        for (final doc in docs) {
+          final data = doc.data()! as Map<String, dynamic>;
+          final roomParticipants = data['participants'];
+          if (roomParticipants is List) {
+            participants.addAll(
+              roomParticipants.map((participant) => participant.toString()),
+            );
+          }
+        }
+        participants.remove(currentUserId);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final staleIds =
+              _chatItemsMap.keys.where((id) => !participants.contains(id));
+          if (staleIds.isNotEmpty) {
+            for (final id in staleIds) {
+              _chatItemsMap.remove(id);
+            }
+            setState(() {});
+          }
+        });
+
         return Column(
           children: docs.map<Widget>((doc) {
-            final Map<String, dynamic> data =
-                doc.data()! as Map<String, dynamic>;
-            final String uid = (data['uid'] ?? doc.id).toString();
-            if (uid.isEmpty || uid == currentUserId) {
+            final room = doc.data()! as Map<String, dynamic>;
+            final participants = room['participants'];
+            if (participants is! List) {
               return const SizedBox.shrink();
             }
+            final otherUserId = participants
+                .map((participant) => participant.toString())
+                .firstWhere(
+                  (participant) => participant != currentUserId,
+                  orElse: () => '',
+                );
+            if (otherUserId.isEmpty) return const SizedBox.shrink();
 
-            return StreamBuilder<QuerySnapshot>(
-              // commented out loading the entire chat history for optimization:
-              // stream: _chatServices.getMessage(userId: uid, otherUserId: currentUserId),
-              stream: _chatServices.getLastMessage(
-                  userId: uid, otherUserId: currentUserId),
-              builder: (context, msgSnapshot) {
-                if (!msgSnapshot.hasData || msgSnapshot.data!.docs.isEmpty) {
-                  if (_chatItemsMap.containsKey(uid)) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      setState(() {
-                        _chatItemsMap.remove(uid);
-                      });
-                    });
-                  }
+            return FutureBuilder<DocumentSnapshot>(
+              future: _userProfiles.putIfAbsent(
+                otherUserId,
+                () => FirebaseFirestore.instance
+                    .collection('opendoors_users')
+                    .doc(otherUserId)
+                    .get(),
+              ),
+              builder: (context, userSnapshot) {
+                if (!userSnapshot.hasData || !userSnapshot.data!.exists) {
                   return const SizedBox.shrink();
                 }
+                final user = userSnapshot.data!.data() as Map<String, dynamic>?;
+                if (user == null) return const SizedBox.shrink();
+                return StreamBuilder<QuerySnapshot>(
+                  stream: _chatServices.getLastMessage(
+                    userId: otherUserId,
+                    otherUserId: currentUserId,
+                  ),
+                  builder: (context, messageSnapshot) {
+                    if (!messageSnapshot.hasData ||
+                        messageSnapshot.data!.docs.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    final message = messageSnapshot.data!.docs.first.data()
+                        as Map<String, dynamic>;
+                    final timestamp = message['timestamp'] as Timestamp?;
+                    final isUnread = message['reciverId']?.toString() ==
+                            currentUserId &&
+                        message['isRead'] == false;
+                    final name = user['name']?.toString() ?? 'Unknown';
+                    final image = user['pro_pic']?.toString() ?? 'null';
+                    final text = message['message']?.toString() ?? '';
 
-                // Since we limit(1), the first document is the latest message.
-                final lastMsgDoc = msgSnapshot.data!.docs.first;
-                final lastMsgData = lastMsgDoc.data() as Map<String, dynamic>;
-                final Timestamp? ts = lastMsgData['timestamp'] as Timestamp?;
-                final String message = lastMsgData['message']?.toString() ?? '';
-                final String name = data['name']?.toString() ?? 'Unknown';
-                final String proPic = data['pro_pic']?.toString() ?? 'null';
-                final bool isRead = lastMsgData['isRead'] as bool? ?? true;
-                final bool isUnread = !isRead &&
-                    lastMsgData['senderid'].toString() != currentUserId;
-
-                log(lastMsgData.toString());
-
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  final existing = _chatItemsMap[uid];
-                  if (existing == null ||
-                      existing['message'] != message ||
-                      existing['timestamp'] != ts ||
-                      existing['name'] != name ||
-                      existing['image'] != proPic ||
-                      existing['isUnread'] != isUnread) {
-                    setState(() {
-                      _chatItemsMap[uid] = {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (!mounted) return;
+                      final current = _chatItemsMap[otherUserId];
+                      if (current != null &&
+                          current['message'] == text &&
+                          current['timestamp'] == timestamp &&
+                          current['name'] == name &&
+                          current['image'] == image &&
+                          current['isUnread'] == isUnread) {
+                        return;
+                      }
+                      _chatItemsMap[otherUserId] = {
                         'name': name,
-                        'image': proPic,
-                        'uid': uid,
-                        'message': message,
-                        'timestamp': ts,
+                        'image': image,
+                        'uid': otherUserId,
+                        'message': text,
+                        'timestamp': timestamp,
                         'isUnread': isUnread,
                       };
+                      setState(() {});
                     });
-                  }
-                });
-
-                return const SizedBox.shrink();
+                    return const SizedBox.shrink();
+                  },
+                );
               },
             );
           }).toList(),

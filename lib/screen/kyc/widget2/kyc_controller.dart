@@ -1,12 +1,9 @@
-import 'dart:async';
-import 'package:opendoors/controller/homepage_controller.dart';
-import 'package:opendoors/controller/dashboard_controller.dart';
 // Controller
 import 'dart:developer' as log;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -16,22 +13,7 @@ import 'package:opendoors/Api/config.dart';
 import 'package:opendoors/Api/data_store.dart';
 import 'package:opendoors/screen/kyc/widget2/kyc_model.dart';
 
-class KYC2Controller extends GetxController with WidgetsBindingObserver {
-  Timer? _approvalPoll;
-  bool _fetchingDocuments = false;
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) fetchMyDocuments();
-  }
-
-  @override
-  void onClose() {
-    _approvalPoll?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.onClose();
-  }
-
+class KYC2Controller extends GetxController {
   final Color primaryColor = const Color(0xffFF4D00);
 
   var isLoadingRequirements = true.obs;
@@ -50,11 +32,6 @@ class KYC2Controller extends GetxController with WidgetsBindingObserver {
   @override
   void onInit() {
     super.onInit();
-    WidgetsBinding.instance.addObserver(this);
-    _approvalPoll = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
-          overallStatus.value.toLowerCase() != 'approved') fetchMyDocuments();
-    });
     fetchRequiredDocuments();
     fetchMyDocuments();
   }
@@ -139,8 +116,6 @@ class KYC2Controller extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> fetchMyDocuments() async {
-    if (_fetchingDocuments || getData.read('UserLogin')?['id'] == null) return;
-    _fetchingDocuments = true;
     try {
       isLoadingMyDocuments.value = true;
 
@@ -214,16 +189,7 @@ class KYC2Controller extends GetxController with WidgetsBindingObserver {
         // log.log(myDocsResponse.overallStatus.toString());
 
         uploadedDocuments.value = myDocsResponse.documents;
-        final wasApproved = overallStatus.value.toLowerCase() == 'approved';
         overallStatus.value = myDocsResponse.overallStatus;
-        if (!wasApproved && overallStatus.value.toLowerCase() == 'approved') {
-          if (Get.isRegistered<HomePageController>()) {
-            await Get.find<HomePageController>().getHomeDataApi();
-          }
-          if (Get.isRegistered<DashBoardController>()) {
-            await Get.find<DashBoardController>().getDashBoardData();
-          }
-        }
 
         uploadedDocuments.refresh();
         overallStatus.refresh();
@@ -232,7 +198,6 @@ class KYC2Controller extends GetxController with WidgetsBindingObserver {
     } catch (e) {
       Get.snackbar('Error', 'Failed to load your documents');
     } finally {
-      _fetchingDocuments = false;
       isLoadingMyDocuments.value = false;
       // refresh();
       update();
@@ -387,7 +352,7 @@ class KYC2Controller extends GetxController with WidgetsBindingObserver {
             }
           }
 
-          var response = await request.send();
+          var response = await http.send(request);
           var responseData = await response.stream.bytesToString();
 
           log.log('Upload Response Status: ${response.statusCode}');

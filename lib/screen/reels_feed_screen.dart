@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
+import 'package:opendoors/Api/api_http.dart' as http;
 import 'package:opendoors/Api/reels_api_service.dart';
 import 'package:opendoors/Api/nearby_properties_api.dart';
 import 'package:opendoors/Api/config.dart';

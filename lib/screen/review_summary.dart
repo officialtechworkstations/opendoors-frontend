@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../Api/config.dart';
 import '../Api/data_store.dart';
 import '../controller/bookrealestate_controller.dart';
+import '../controller/bookingdetails_controller.dart';
 import '../controller/coupon_controller.dart';
 import '../controller/homepage_controller.dart';
 import '../controller/login_controller.dart';
@@ -32,6 +33,7 @@ import '../screen/payment/FlutterWave.dart';
 import '../screen/payment/InputFormater.dart';
 import '../screen/payment/PaymentCard.dart';
 import '../screen/payment/Paytm.dart';
+import '../screen/payment/Paystackweb.dart';
 import '../screen/payment/StripeWeb.dart';
 import '../screen/payment/khalti.dart';
 import '../screen/payment/mercadopago.dart';
@@ -97,6 +99,8 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
   // double commisionRate = 0;
 
   bool? checkLogin;
+  String? _quoteError;
+  bool _reservingBooking = false;
 
   late ColorNotifire notifire;
 
@@ -166,6 +170,110 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
       formattedDate = formatter.format(now);
       print(formattedDate);
     });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadTrustedQuote();
+    });
+  }
+
+  Future<void> _loadTrustedQuote() async {
+    Map<String, dynamic>? quote;
+    try {
+      quote = await bookrealEstateController.loadBookingQuote(
+        propertyId: reviewSummaryController.id,
+        guests: bookrealEstateController.count,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _quoteError = 'Unable to load the booking quote: $error';
+      });
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      if (quote == null) {
+        _quoteError = 'Unable to load the booking quote. Please try again.';
+        return;
+      }
+      _quoteError = null;
+      price = double.tryParse(quote['nightly_price']?.toString() ?? '') ?? 0;
+      totalprice = double.tryParse(quote['subtotal']?.toString() ?? '') ?? 0;
+      copAmt =
+          double.tryParse(quote['referral_discount']?.toString() ?? '') ?? 0;
+      currentTotalprice =
+          double.tryParse(quote['guest_payment']?.toString() ?? '') ?? 0;
+      tex = 0;
+      couponCode = '';
+      useWallet = 0;
+      status = false;
+    });
+  }
+
+  Future<void> _reserveAndPay() async {
+    if (_reservingBooking) return;
+    final quote = bookrealEstateController.bookingQuote;
+    if (quote == null) {
+      showToastMessage(
+          _quoteError ?? 'The booking quote is not ready. Please try again.');
+      return;
+    }
+    if (quote['available'] != true) {
+      showToastMessage('These dates are no longer available.');
+      return;
+    }
+    if (quote['booking_payments_enabled'] != true) {
+      showToastMessage('Booking payments are temporarily unavailable.');
+      return;
+    }
+
+    setState(() => _reservingBooking = true);
+    try {
+      final result = await bookrealEstateController.bookApiData(
+        pid: reviewSummaryController.id,
+        totalDays: quote['nights']?.toString(),
+        addNote: reviewSummaryController.note.text,
+        bookFor: bookrealEstateController.chack ? 'other' : 'self',
+        pMethodId: '6',
+        fname: fname,
+        lname: lname,
+        gender: gender,
+        email: email,
+        mobile: mobile,
+        ccode: ccode,
+        noGuest: bookrealEstateController.count.toString(),
+      );
+      final booking = result is Map ? result['booking'] : null;
+      final bookingId = (booking is Map ? booking['book_id'] : null) ??
+          (result is Map ? result['book_id'] : null);
+      if (result is! Map ||
+          result['Result']?.toString() != 'true' ||
+          bookingId == null) {
+        showToastMessage(result is Map
+            ? result['ResponseMsg']?.toString() ??
+                result['message']?.toString() ??
+                result['error_code']?.toString() ??
+                'Unable to reserve this booking.'
+            : 'Unable to reserve this booking.');
+        return;
+      }
+
+      final paid = await openPaystackCheckout(
+        purpose: 'booking',
+        resourceId: bookingId.toString(),
+      );
+      if (!paid || !mounted) return;
+
+      final detailsController = Get.find<BookingDetailsController>();
+      await detailsController.getbookingDetails(bookId: bookingId.toString());
+      if (!mounted) return;
+      Get.offNamed(
+        Routes.eReceiptScreen,
+        arguments: const {'Completed': 'Active'},
+      );
+    } finally {
+      if (mounted) setState(() => _reservingBooking = false);
+    }
   }
 
   checkLoginOrContinue() async {
@@ -211,6 +319,16 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (bookrealEstateController.quoteLoading)
+                    const LinearProgressIndicator(),
+                  if (_quoteError != null)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        _quoteError!,
+                        style: TextStyle(color: RedColor),
+                      ),
+                    ),
                   Container(
                     height: 140,
                     margin: EdgeInsets.all(10),
@@ -487,7 +605,7 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                           height: 10,
                         ),
                   Visibility(
-                    visible: checkLogin ?? true,
+                    visible: false,
                     child: Container(
                       margin: EdgeInsets.symmetric(horizontal: 10),
                       alignment: Alignment.topLeft,
@@ -674,9 +792,7 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                   SizedBox(
                     height: 10,
                   ),
-                  checkLogin == true && wallet != "0"
-                      ? walletDetail()
-                      : SizedBox(),
+                  const SizedBox.shrink(),
                   SizedBox(
                     height: checkLogin == true && wallet != "0" ? 10 : 0,
                   ),
@@ -694,7 +810,7 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                               width: 20,
                             ),
                             Text(
-                              "${"Amount".tr} (${bookrealEstateController.days.length} ${bookrealEstateController.days.length == 1 ? "night".tr : "nights".tr})",
+                              "${"Amount".tr} (${bookrealEstateController.bookingQuote?['nights'] ?? bookrealEstateController.days.length} ${(bookrealEstateController.bookingQuote?['nights'] ?? bookrealEstateController.days.length) == 1 ? "night".tr : "nights".tr})",
                               style: TextStyle(
                                 fontFamily: FontFamily.gilroyMedium,
                                 fontSize: 15,
@@ -759,7 +875,7 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                                     width: 20,
                                   ),
                                   Text(
-                                    "Coupon".tr,
+                                    "Referral discount".tr,
                                     style: TextStyle(
                                       fontFamily: FontFamily.gilroyMedium,
                                       fontSize: 15,
@@ -872,27 +988,45 @@ class _ReviewSummaryScreenState extends State<ReviewSummaryScreen> {
                   GestButton(
                     Width: Get.size.width,
                     height: 50,
-                    buttoncolor: blueColor,
                     margin: EdgeInsets.only(top: 15, left: 30, right: 30),
                     // buttontext: 'pay',
-                    buttontext: checkLogin == true ? "Continue".tr : "Login".tr,
+                    buttontext: checkLogin != true
+                        ? "Login".tr
+                        : bookrealEstateController.bookingQuote == null
+                            ? 'Retry quote'
+                            : bookrealEstateController.bookingQuote![
+                                        'booking_payments_enabled'] !=
+                                    true
+                                ? 'Booking payments unavailable'
+                                : "Continue".tr,
+                    buttoncolor: checkLogin == true &&
+                            bookrealEstateController.bookingQuote != null &&
+                            bookrealEstateController.bookingQuote![
+                                    'booking_payments_enabled'] !=
+                                true
+                        ? Colors.grey
+                        : blueColor,
                     style: TextStyle(
                       fontFamily: FontFamily.gilroyBold,
                       color: WhiteColor,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
+                    isLoading: _reservingBooking ||
+                        bookrealEstateController.quoteLoading,
                     onclick: () {
+                      if (bookrealEstateController.bookingQuote != null &&
+                          bookrealEstateController
+                                  .bookingQuote!['booking_payments_enabled'] !=
+                              true) {
+                        return;
+                      }
                       if (checkLogin == true) {
-                        if (status == true) {
-                          if (double.parse(currentTotalprice.toString()) > 0) {
-                            paymentSheett();
-                          } else {
-                            bookApiData("0");
-                          }
-                        } else {
-                          paymentSheett();
+                        if (bookrealEstateController.bookingQuote == null) {
+                          _loadTrustedQuote();
+                          return;
                         }
+                        _reserveAndPay();
                       } else {
                         Get.toNamed(Routes.login);
                       }
